@@ -1,7 +1,6 @@
 obj_dir/
 *.vcd
 *.fst
-*.hex
 retire_log.txt
 golden_log.txt
 __pycache__/
