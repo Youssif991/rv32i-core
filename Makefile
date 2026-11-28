@@ -36,11 +36,19 @@ VFLAGS = --binary --timing --trace --assert -Wall \
          --top-module $(TOP_MODULE) \
          --Mdir $(BUILD_DIR)
 
-.PHONY: all build test assemble clean
+LINTFLAGS = --lint-only --timing --assert -Wall \
+            --timescale 1ns/1ps \
+            -Wno-DECLFILENAME -Wno-UNUSEDSIGNAL -Wno-UNUSEDPARAM \
+            --top-module $(TOP_MODULE)
+
+.PHONY: all build lint test assemble clean
 
 all: test
 
 build: $(SIM_BIN)
+
+lint:
+	$(VERILATOR) $(LINTFLAGS) $(RTL_SRCS) $(TB_SRCS)
 
 $(SIM_BIN): $(RTL_SRCS) $(TB_SRCS)
 	$(VERILATOR) $(VFLAGS) $(RTL_SRCS) $(TB_SRCS)
