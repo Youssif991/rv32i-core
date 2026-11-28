@@ -1,0 +1,29 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  verilator:
+    name: Verilator lint and simulation
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y verilator make g++ python3
+
+      - name: Show Verilator version
+        run: verilator --version
+
+      - name: Lint RTL and testbench
+        run: make lint
+
+      - name: Run smoke simulation
+        run: make test PROGRAM=tb/programs/ci_smoke.s
