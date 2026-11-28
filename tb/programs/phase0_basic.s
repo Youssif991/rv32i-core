@@ -38,6 +38,3 @@
     lui  x14, 0x3
     add  x15, x6, x1      # x15 = 20
     ebreak
-
-
-    ebreak
