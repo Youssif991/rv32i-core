@@ -41,5 +41,5 @@ jobs:
       - name: Show Verilator version
         run: verilator --version
 
-      - name: Run smoke simulation
-        run: make test PROGRAM=tb/programs/ci_smoke.s
+      - name: Run Phase 0 simulation
+        run: make test PROGRAM=tb/programs/phase0_basic.s

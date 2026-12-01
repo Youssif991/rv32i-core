@@ -4,18 +4,18 @@
 package rv32i_pkg;
 
   typedef enum logic [3:0] {
-    ALU_ADD,
-    ALU_SUB,
-    ALU_AND,
-    ALU_OR,
-    ALU_XOR,
-    ALU_SLL,
-    ALU_SRL,
-    ALU_SRA,
-    ALU_SLT,
-    ALU_SLTU,
-    ALU_LUI,
-    ALU_COPY_B
+    ALU_ADD, // 0000
+    ALU_SUB, // 0001
+    ALU_AND, // 0010
+    ALU_OR,  // 0011
+    ALU_XOR, // 0100
+    ALU_SLL, // 0101
+    ALU_SRL, // 0110
+    ALU_SRA, // 0111
+    ALU_SLT, // 1000
+    ALU_SLTU, // 1001
+    ALU_LUI,  // 1010
+    ALU_COPY_B // 1011
   } alu_op_e;
 
   typedef enum logic [1:0] {
