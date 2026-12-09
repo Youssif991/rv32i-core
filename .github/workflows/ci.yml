@@ -43,3 +43,6 @@ jobs:
 
       - name: Run Phase 0 simulation
         run: make test PROGRAM=tb/programs/phase0_basic.s
+
+      - name: Run Phase 1 directed tests
+        run: make test-phase1

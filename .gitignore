@@ -3,6 +3,7 @@ obj_dir/
 *.fst
 retire_log.txt
 golden_log.txt
+tb/programs/phase1_*.hex
 __pycache__/
 .DS_Store
 .vscode/settings.json
