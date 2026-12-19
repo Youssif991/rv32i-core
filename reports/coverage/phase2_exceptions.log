@@ -1,0 +1,16 @@
+== Assembling tb/programs/phase2_exceptions.s -> tb/programs/phase2_exceptions.hex ==
+Traceback (most recent call last):
+  File "/mnt/d/College_3rd_year/Adv_Microprocessor/project/remote_rv32i/rv32i-core/sw/asm.py", line 266, in <module>
+    main()
+  File "/mnt/d/College_3rd_year/Adv_Microprocessor/project/remote_rv32i/rv32i-core/sw/asm.py", line 255, in main
+    with open(args.input, "r", encoding="utf-8") as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'tb/programs/phase2_exceptions.s'
+Traceback (most recent call last):
+  File "/mnt/d/College_3rd_year/Adv_Microprocessor/project/remote_rv32i/rv32i-core/sw/run_test.py", line 128, in <module>
+    main()
+  File "/mnt/d/College_3rd_year/Adv_Microprocessor/project/remote_rv32i/rv32i-core/sw/run_test.py", line 41, in main
+    subprocess.run(
+  File "/usr/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['/usr/bin/python3', 'sw/asm.py', 'tb/programs/phase2_exceptions.s', '-o', 'tb/programs/phase2_exceptions.hex']' returned non-zero exit status 1.

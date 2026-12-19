@@ -27,10 +27,18 @@ RTL_SRCS = rtl/rv32i_pkg.sv \
            rtl/tlb.sv \
            rtl/core_top.sv
 
-TB_SRCS  = tb/tb_core.sv
+SVA_SRCS = verification/assertions/pipeline_sva.sv \
+           verification/assertions/forwarding_sva.sv \
+           verification/coverage/hazard_coverage.sv \
+           verification/coverage/functional_coverage.sv \
+           verification/coverage/instruction_coverage.sv \
+           verification/coverage/branch_coverage.sv \
+           verification/coverage/memory_coverage.sv 
+
+TB_SRCS  = tb/tb_core.sv $(SVA_SRCS)
 
 # Verilator 5 flags
-VFLAGS = --binary --timing --trace --assert -Wall \
+VFLAGS = --binary --timing --trace --assert --coverage -Wall \
          --timescale 1ns/1ps \
          -Wno-DECLFILENAME -Wno-UNUSEDSIGNAL -Wno-UNUSEDPARAM \
          --top-module $(TOP_MODULE) \
@@ -42,6 +50,11 @@ LINTFLAGS = --lint-only --timing --assert -Wall \
             --top-module $(TOP_MODULE)
 
 .PHONY: all build lint test test-phase1 assemble clean
+
+.PHONY: coverage-report
+
+coverage-report: build
+	$(PYTHON) sw/cov_report.py --sim $(SIM_BIN)
 
 all: test
 
