@@ -24,6 +24,8 @@ def main():
     parser.add_argument("--trap-vector", default=None, help="Optional Phase 2 trap handler PC")
     parser.add_argument("--expected-stalls", type=int, default=None,
                         help="Expected number of load-use stall cycles")
+    parser.add_argument("--expected-mispredicts", type=int, default=None,
+                        help="Expected total branch/jump mispredictions (dynamic predictor)")
     args = parser.parse_args()
 
     prog_path = args.program
@@ -46,6 +48,8 @@ def main():
     sim_cmd = [sim_bin, f"+PROGRAM={hex_path}", f"+MAX_CYCLES={args.max_cycles}"]
     if args.expected_stalls is not None:
         sim_cmd.append(f"+EXPECTED_STALLS={args.expected_stalls}")
+    if args.expected_mispredicts is not None:
+        sim_cmd.append(f"+EXPECTED_MISPREDICTS={args.expected_mispredicts}")
     subprocess.run(sim_cmd, check=True)
 
     print(f"== Running golden model on {hex_path} ==")
