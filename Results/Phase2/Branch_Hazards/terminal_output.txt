@@ -1,0 +1,9 @@
+asm.py: assembled 36 instructions -> tb/programs/phase2_branch_hazards.hex
+tb_core: EBREAK retired at PC=0x00000084 after 40 cycles (tb/programs/phase2_branch_hazards.hex)
+- tb/tb_core.sv:87: Verilog $finish
+golden_model: halted (EBREAK at PC=0x00000084)
+golden_model: 10 retirements written to golden_log.txt
+== Assembling tb/programs/phase2_branch_hazards.s -> tb/programs/phase2_branch_hazards.hex ==
+== Running RTL simulation on tb/programs/phase2_branch_hazards.hex ==
+== Running golden model on tb/programs/phase2_branch_hazards.hex ==
+PASS: tb/programs/phase2_branch_hazards.hex matches golden_model.py (10 retirements).
