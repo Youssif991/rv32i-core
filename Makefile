@@ -1,3 +1,4 @@
+
 # ============================================================
 # Makefile — RV32I Pipelined Core (Verilator 5+)
 # ============================================================
@@ -6,6 +7,8 @@ PYTHON     ?= python3
 TOP_MODULE ?= tb_core
 BUILD_DIR  = obj_dir
 BUILD_STATIC = obj_dir_static
+BUILD_NOCACHE = obj_dir_nocache
+BUILD_CACHE   = obj_dir_cache
 SIM_BIN    = $(BUILD_DIR)/V$(TOP_MODULE)
 
 PROGRAM    ?= tb/programs/sample_hazards.s
@@ -50,7 +53,7 @@ LINTFLAGS = --lint-only --timing --assert -Wall \
             -Wno-DECLFILENAME -Wno-UNUSEDSIGNAL -Wno-UNUSEDPARAM \
             --top-module $(TOP_MODULE)
 
-.PHONY: all build build-static lint test test-phase1 test-phase2 perf assemble clean
+.PHONY: all build build-static build-nocache lint test test-phase1 test-phase2 perf assemble test-cache-unit test-phase3-cache perf-cache clean
 
 .PHONY: coverage-report
 
@@ -72,6 +75,12 @@ build-static: $(BUILD_STATIC)/V$(TOP_MODULE)
 
 $(BUILD_STATIC)/V$(TOP_MODULE): $(RTL_SRCS) $(TB_SRCS)
 	$(VERILATOR) $(VFLAGS_COMMON) -GPRED_DYNAMIC=0 --Mdir $(BUILD_STATIC) $(RTL_SRCS) $(TB_SRCS)
+
+# Ideal-memory baseline build (same RTL, CACHE_ENABLE=0) for Phase 3 CPI comparison
+build-nocache: $(BUILD_NOCACHE)/V$(TOP_MODULE)
+
+$(BUILD_NOCACHE)/V$(TOP_MODULE): $(RTL_SRCS) $(TB_SRCS)
+	$(VERILATOR) $(VFLAGS_COMMON) -GCACHE_ENABLE=0 --Mdir $(BUILD_NOCACHE) $(RTL_SRCS) $(TB_SRCS)
 
 test: build
 	$(PYTHON) sw/run_test.py $(PROGRAM) --sim $(SIM_BIN) --max-cycles $(MAX_CYCLES)
@@ -100,8 +109,26 @@ test-phase2: build
 perf: build build-static
 	$(PYTHON) sw/perf_compare.py
 
+# Standalone cache unit test
+test-cache-unit: rtl/cache.sv tb/tb_cache.sv
+	$(VERILATOR) --binary --timing --trace --assert -Wall \
+		--timescale 1ns/1ps -Wno-DECLFILENAME -Wno-UNUSEDSIGNAL -Wno-UNUSEDPARAM \
+		--top-module tb_cache --Mdir $(BUILD_CACHE) rtl/cache.sv tb/tb_cache.sv
+	./$(BUILD_CACHE)/Vtb_cache
+
+# Phase 3 cache assembly regression tests
+test-phase3-cache: build
+	$(PYTHON) sw/run_test.py tb/programs/phase3_spatial_locality.s --sim $(SIM_BIN) --max-cycles 10000
+	$(PYTHON) sw/run_test.py tb/programs/phase3_temporal_locality.s --sim $(SIM_BIN) --max-cycles 20000
+	$(PYTHON) sw/run_test.py tb/programs/phase3_conflict_thrash.s --sim $(SIM_BIN) --max-cycles 10000
+	$(PYTHON) sw/run_test.py tb/programs/phase3_subword_cache.s --sim $(SIM_BIN) --max-cycles 5000
+
+# Ideal vs Cached CPI & hit-rate table
+perf-cache: build build-nocache
+	$(PYTHON) sw/cache_perf.py
+
 assemble:
 	$(PYTHON) sw/asm.py $(PROGRAM)
 
 clean:
-	rm -rf $(BUILD_DIR) $(BUILD_STATIC) *.vcd retire_log.txt golden_log.txt
+	rm -rf $(BUILD_DIR) $(BUILD_STATIC) $(BUILD_NOCACHE) $(BUILD_CACHE) *.vcd retire_log.txt golden_log.txt
