@@ -26,9 +26,11 @@ def main():
     parser.add_argument("program", help="Path to .s or .hex test program")
     parser.add_argument("--sim", default="obj_dir/Vtb_core")
     parser.add_argument("--max-cycles", type=int, default=1000)
-    parser.add_argument("--trap-vector", default=None)
-    parser.add_argument("--expected-stalls", type=int, default=None)
-
+    parser.add_argument("--trap-vector", default=None, help="Optional Phase 2 trap handler PC")
+    parser.add_argument("--expected-stalls", type=int, default=None,
+                        help="Expected number of load-use stall cycles")
+    parser.add_argument("--expected-mispredicts", type=int, default=None,
+                        help="Expected total branch/jump mispredictions (dynamic predictor)")
     args = parser.parse_args()
 
     prog_path = args.program
@@ -74,7 +76,9 @@ def main():
 
     if args.expected_stalls is not None:
         sim_cmd.append(f"+EXPECTED_STALLS={args.expected_stalls}")
-
+    if args.expected_mispredicts is not None:
+        sim_cmd.append(f"+EXPECTED_MISPREDICTS={args.expected_mispredicts}")
+        
     subprocess.run(sim_cmd, check=True)
 
     if not Path("retire_log.txt").exists():

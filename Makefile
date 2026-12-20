@@ -5,6 +5,7 @@ VERILATOR  = verilator
 PYTHON     ?= python3
 TOP_MODULE ?= tb_core
 BUILD_DIR  = obj_dir
+BUILD_STATIC = obj_dir_static
 SIM_BIN    = $(BUILD_DIR)/V$(TOP_MODULE)
 
 PROGRAM    ?= tb/programs/sample_hazards.s
@@ -38,18 +39,18 @@ SVA_SRCS = verification/assertions/pipeline_sva.sv \
 TB_SRCS  = tb/tb_core.sv $(SVA_SRCS)
 
 # Verilator 5 flags
-VFLAGS = --binary --timing --trace --assert --coverage -Wall \
+VFLAGS_COMMON = --binary --timing --trace --assert --coverage -Wall \
          --timescale 1ns/1ps \
          -Wno-DECLFILENAME -Wno-UNUSEDSIGNAL -Wno-UNUSEDPARAM \
-         --top-module $(TOP_MODULE) \
-         --Mdir $(BUILD_DIR)
+         --top-module $(TOP_MODULE)
+VFLAGS = $(VFLAGS_COMMON) --Mdir $(BUILD_DIR)
 
 LINTFLAGS = --lint-only --timing --assert -Wall \
             --timescale 1ns/1ps \
             -Wno-DECLFILENAME -Wno-UNUSEDSIGNAL -Wno-UNUSEDPARAM \
             --top-module $(TOP_MODULE)
 
-.PHONY: all build lint test test-phase1 assemble clean
+.PHONY: all build build-static lint test test-phase1 test-phase2 perf assemble clean
 
 .PHONY: coverage-report
 
@@ -66,6 +67,12 @@ lint:
 $(SIM_BIN): $(RTL_SRCS) $(TB_SRCS)
 	$(VERILATOR) $(VFLAGS) $(RTL_SRCS) $(TB_SRCS)
 
+# Static not-taken baseline build (same RTL, DYNAMIC_PRED=0) for CPI comparison
+build-static: $(BUILD_STATIC)/V$(TOP_MODULE)
+
+$(BUILD_STATIC)/V$(TOP_MODULE): $(RTL_SRCS) $(TB_SRCS)
+	$(VERILATOR) $(VFLAGS_COMMON) -GPRED_DYNAMIC=0 --Mdir $(BUILD_STATIC) $(RTL_SRCS) $(TB_SRCS)
+
 test: build
 	$(PYTHON) sw/run_test.py $(PROGRAM) --sim $(SIM_BIN) --max-cycles $(MAX_CYCLES)
 
@@ -77,8 +84,24 @@ test-phase1: build
 	$(PYTHON) sw/run_test.py tb/programs/phase1_load_use.s --sim $(SIM_BIN) --max-cycles $(MAX_CYCLES) --expected-stalls 1
 	$(PYTHON) sw/run_test.py tb/programs/phase1_x0.s --sim $(SIM_BIN) --max-cycles $(MAX_CYCLES)
 
+# Phase 2: branches, exceptions, predictor behaviour (dynamic build)
+test-phase2: build
+	$(PYTHON) sw/run_test.py tb/programs/sample_branch.s --sim $(SIM_BIN) --max-cycles $(MAX_CYCLES)
+	$(PYTHON) sw/run_test.py tb/programs/phase2_branches.s --sim $(SIM_BIN) --max-cycles $(MAX_CYCLES)
+	$(PYTHON) sw/run_test.py tb/programs/phase2_backward.s --sim $(SIM_BIN) --max-cycles $(MAX_CYCLES)
+	$(PYTHON) sw/run_test.py tb/programs/phase2_edges.s --sim $(SIM_BIN) --max-cycles $(MAX_CYCLES)
+	$(PYTHON) sw/run_test.py tb/programs/phase2_branch_hazards.s --sim $(SIM_BIN) --max-cycles $(MAX_CYCLES)
+	$(PYTHON) sw/run_test.py tb/programs/phase2_exceptions.s --sim $(SIM_BIN) --max-cycles $(MAX_CYCLES) --trap-vector 0x40
+	$(PYTHON) sw/run_test.py tb/programs/phase2_perf_loop.s --sim $(SIM_BIN) --max-cycles 5000 --expected-mispredicts 2
+	$(PYTHON) sw/run_test.py tb/programs/phase2_perf_nested.s --sim $(SIM_BIN) --max-cycles 5000 --expected-mispredicts 13
+	$(PYTHON) sw/run_test.py tb/programs/phase2_perf_call.s --sim $(SIM_BIN) --max-cycles 5000 --expected-mispredicts 4
+
+# Static vs dynamic CPI / misprediction-rate table
+perf: build build-static
+	$(PYTHON) sw/perf_compare.py
+
 assemble:
 	$(PYTHON) sw/asm.py $(PROGRAM)
 
 clean:
-	rm -rf $(BUILD_DIR) *.vcd retire_log.txt golden_log.txt
+	rm -rf $(BUILD_DIR) $(BUILD_STATIC) *.vcd retire_log.txt golden_log.txt
