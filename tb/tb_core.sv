@@ -44,6 +44,18 @@ module tb_core;
   int     icache_stall_cycles = 0;
   int     dcache_stall_cycles = 0;
 
+  // ---- Phase 3: TLB access counters (valid with and without caches) ----
+  int     itlb_accesses = 0;
+  int     dtlb_accesses = 0;
+  always_ff @(posedge clk or negedge rst_n) begin
+    if (rst_n && !dut.pipe_stall) begin
+      if (!dut.stall_if && !dut.redirect_ex)
+        itlb_accesses <= itlb_accesses + 1;
+      if (dut.exmem_valid_q && (dut.exmem_ctrl_q.mem_read || dut.exmem_ctrl_q.mem_write))
+        dtlb_accesses <= dtlb_accesses + 1;
+    end
+  end
+
   initial begin
     if (!$value$plusargs("PROGRAM=%s", program_hex))
       program_hex = "tb/programs/sample_hazards.hex";
@@ -155,11 +167,11 @@ module tb_core;
                  (dc_h + dc_m) == 0 ? 0.0 : 100.0 * real'(dc_h) / real'(dc_h + dc_m),
                  (tot_h + tot_m) == 0 ? 0.0 : 100.0 * real'(tot_h) / real'(tot_h + tot_m),
                  icache_stall_cycles, dcache_stall_cycles);
-        // ---- Phase 3: TLB stats. Accesses = cache accesses; misses = page walks ----
+        // ---- Phase 3: TLB stats. Accesses counted above; misses = page walks ----
         begin
           int it_acc, it_miss, dt_acc, dt_miss;
-          it_acc  = ic_h + ic_m;
-          dt_acc  = dc_h + dc_m;
+          it_acc  = itlb_accesses;
+          dt_acc  = dtlb_accesses;
           it_miss = int'(dut.if_stage_inst.itlb_inst.miss_count_q);
           dt_miss = int'(dut.mem_stage_inst.dtlb_inst.miss_count_q);
           $display("TLB itlb_acc=%0d itlb_misses=%0d itlb_hit_rate=%0.2f dtlb_acc=%0d dtlb_misses=%0d dtlb_hit_rate=%0.2f evictions=%0d",

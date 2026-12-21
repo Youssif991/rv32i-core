@@ -1,15 +1,17 @@
 // ============================================================
-// tlb.sv — PHASE 3 STUB (4- to 8-Entry Translation Lookaside Buffer)
+// tlb.sv — Phase 3: fully-associative TLB + single-level walker
 // ------------------------------------------------------------
-// Phase 3 TODO:
-//   Implement a small fully-associative TLB (e.g., 4 or 8
-//   entries) mapping virtual page numbers (VPN) to physical
-//   page numbers (PPN) with valid/permission bits and a simple
-//   replacement policy (FIFO or LRU), feeding a single-level
-//   page table walk on a TLB miss.
+// * ENTRIES (default 8), 4 KB pages, true-LRU replacement
+// * Hit: combinational, 0 stall cycles
+// * Miss: 4 stall cycles (1 detect + 3 walk), hardware walker
+// * Page table: internal 64-entry identity table (V, R/W/X);
+//   VPNs beyond the table are also identity-mapped
+// * Permission bits are stored but not enforced per access type
+// * hit_count_q counts hit CYCLES (includes pipeline stalls);
+//   tb_core derives the hit rate from accesses and miss_count_q
 // ============================================================
 module tlb #(
-    parameter int ENTRIES   = 4,
+    parameter int ENTRIES   = 8,
     parameter int PAGE_BITS = 12  // 4 KB pages
 ) (
     input  logic        clk,
@@ -120,7 +122,8 @@ module tlb #(
   logic [VPN_W-1:0] pte_ppn;
   logic [2:0]       pte_perm;
 
-  assign pte_word = (miss_vpn_q < VPN_W'(PT_ENTRIES)) ? pt_mem[miss_vpn_q[PT_IDX_W-1:0]] : 32'd0;
+  assign pte_word = (miss_vpn_q < VPN_W'(PT_ENTRIES)) ? pt_mem[miss_vpn_q[PT_IDX_W-1:0]]
+                    : {miss_vpn_q, {(PAGE_BITS - 4){1'b0}}, 4'b1111};
   assign pte_ok   = pte_word[0] && (|pte_word[3:1]);
   assign pte_ppn  = pte_word[31:PAGE_BITS];
   assign pte_perm = pte_word[3:1];

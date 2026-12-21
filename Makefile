@@ -9,6 +9,7 @@ BUILD_DIR  = obj_dir
 BUILD_STATIC = obj_dir_static
 BUILD_NOCACHE = obj_dir_nocache
 BUILD_CACHE   = obj_dir_cache
+BUILD_TLB     = obj_dir_tlb
 SIM_BIN    = $(BUILD_DIR)/V$(TOP_MODULE)
 
 PROGRAM    ?= tb/programs/sample_hazards.s
@@ -45,7 +46,7 @@ LINTFLAGS = --lint-only --timing --assert -Wall \
             -Wno-DECLFILENAME -Wno-UNUSEDSIGNAL -Wno-UNUSEDPARAM \
             --top-module $(TOP_MODULE)
 
-.PHONY: all build build-static build-nocache lint test test-phase1 test-phase2 perf assemble test-cache-unit test-phase3-cache perf-cache clean
+.PHONY: all build build-static build-nocache lint test test-phase1 test-phase2 perf assemble test-cache-unit test-phase3-cache perf-cache test-tlb-unit test-phase3-tlb clean
 
 all: test
 
@@ -114,8 +115,21 @@ test-phase3-cache: build
 perf-cache: build build-nocache
 	$(PYTHON) sw/cache_perf.py
 
+# Standalone TLB unit test
+test-tlb-unit: rtl/tlb.sv tb/tb_tlb.sv
+	$(VERILATOR) --binary --timing --trace --assert -Wall \
+		--timescale 1ns/1ps -Wno-DECLFILENAME -Wno-UNUSEDSIGNAL -Wno-UNUSEDPARAM \
+		--top-module tb_tlb --Mdir $(BUILD_TLB) rtl/tlb.sv tb/tb_tlb.sv
+	./$(BUILD_TLB)/Vtb_tlb
+
+# Phase 3 TLB assembly regression tests
+test-phase3-tlb: build
+	$(PYTHON) sw/run_test.py tb/programs/phase3_tlb_locality.s --sim $(SIM_BIN) --max-cycles 10000
+	$(PYTHON) sw/run_test.py tb/programs/phase3_tlb_4kb_pages.s --sim $(SIM_BIN) --max-cycles 10000
+	$(PYTHON) sw/run_test.py tb/programs/phase3_tlb_high_addr.s --sim $(SIM_BIN) --max-cycles 1000
+
 assemble:
 	$(PYTHON) sw/asm.py $(PROGRAM)
 
 clean:
-	rm -rf $(BUILD_DIR) $(BUILD_STATIC) $(BUILD_NOCACHE) $(BUILD_CACHE) *.vcd retire_log.txt golden_log.txt
+	rm -rf $(BUILD_DIR) $(BUILD_STATIC) $(BUILD_NOCACHE) $(BUILD_CACHE) $(BUILD_TLB) *.vcd retire_log.txt golden_log.txt
