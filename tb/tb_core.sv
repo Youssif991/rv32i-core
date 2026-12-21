@@ -155,6 +155,20 @@ module tb_core;
                  (dc_h + dc_m) == 0 ? 0.0 : 100.0 * real'(dc_h) / real'(dc_h + dc_m),
                  (tot_h + tot_m) == 0 ? 0.0 : 100.0 * real'(tot_h) / real'(tot_h + tot_m),
                  icache_stall_cycles, dcache_stall_cycles);
+        // ---- Phase 3: TLB stats. Accesses = cache accesses; misses = page walks ----
+        begin
+          int it_acc, it_miss, dt_acc, dt_miss;
+          it_acc  = ic_h + ic_m;
+          dt_acc  = dc_h + dc_m;
+          it_miss = int'(dut.if_stage_inst.itlb_inst.miss_count_q);
+          dt_miss = int'(dut.mem_stage_inst.dtlb_inst.miss_count_q);
+          $display("TLB itlb_acc=%0d itlb_misses=%0d itlb_hit_rate=%0.2f dtlb_acc=%0d dtlb_misses=%0d dtlb_hit_rate=%0.2f evictions=%0d",
+                   it_acc, it_miss,
+                   it_acc == 0 ? 0.0 : 100.0 * real'(it_acc > it_miss ? it_acc - it_miss : 0) / real'(it_acc),
+                   dt_acc, dt_miss,
+                   dt_acc == 0 ? 0.0 : 100.0 * real'(dt_acc > dt_miss ? dt_acc - dt_miss : 0) / real'(dt_acc),
+                   int'(dut.if_stage_inst.itlb_inst.evict_count_q) + int'(dut.mem_stage_inst.dtlb_inst.evict_count_q));
+        end
         $finish;
       end else if (dut.memwb_ctrl_q.reg_write && (dut.memwb_rd_addr_q != 5'd0)) begin
         $fdisplay(trace_fd, "%08h R %0d %08h",
