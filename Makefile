@@ -37,6 +37,9 @@ SVA_SRCS = verification/assertions/pipeline_sva.sv \
            verification/coverage/functional_coverage.sv \
            verification/coverage/instruction_coverage.sv \
            verification/coverage/branch_coverage.sv \
+           verification/assertions/hazard_sva.sv \
+           verification/assertions/control_sva.sv \
+           verification/assertions/memory_sva.sv \
            verification/coverage/memory_coverage.sv 
 
 TB_SRCS  = tb/tb_core.sv $(SVA_SRCS)
@@ -56,6 +59,12 @@ LINTFLAGS = --lint-only --timing --assert -Wall \
 .PHONY: all build build-static build-nocache lint test test-phase1 test-phase2 perf assemble test-cache-unit test-phase3-cache perf-cache clean
 
 .PHONY: coverage-report
+
+.PHONY: regress
+regress: build build-static build-nocache
+	$(PYTHON) sw/regress.py --sim $(BUILD_DIR)/V$(TOP_MODULE)
+	$(PYTHON) sw/regress.py --sim $(BUILD_STATIC)/V$(TOP_MODULE) --no-expect
+	$(PYTHON) sw/regress.py --sim $(BUILD_NOCACHE)/V$(TOP_MODULE)
 
 coverage-report: build
 	$(PYTHON) sw/cov_report.py --sim $(SIM_BIN)

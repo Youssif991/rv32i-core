@@ -1,0 +1,412 @@
+point,area,group,description,total_hits,status,hit_by
+FC_HZD_01_dep_rs1_only,HZD,,,14,HIT,phase2_branch_hazards;phase2_exceptions;phase3_subword_cache
+FC_HZD_02_dep_rs2_only,HZD,,,177,HIT,phase2_branch_hazards;phase3_spatial_locality;phase3_temporal_locality
+FC_HZD_03_dep_both,HZD,,,12,HIT,sample_hazards;phase1_load_use
+FC_HZD_04a_load_in_ex_independent,HZD,,,187,HIT,phase0_basic;phase2_branch_hazards;phase2_exceptions;phase3_conflict_thrash;phase3_subword_cache
+FC_HZD_04b_no_load_in_ex,HZD,,,4070,HIT,phase0_basic;sample_hazards;phase1_exmem_forward;phase1_memwb_forward;phase1_forward_priority;phase1_load_use;phase1_x0;sample_branch;phase2_branches;phase2_backward;phase2_edges;phase2_branch_hazards;phase2_exceptions;phase2_perf_loop;phase2_perf_nested;phase2_perf_call;phase2_perf_alternate;phase2_perf_mod4;phase3_spatial_locality;phase3_temporal_locality;phase3_conflict_thrash;phase3_subword_cache
+FC_HZD_05_if_stall,HZD,,,203,HIT,sample_hazards;phase1_load_use;phase2_branch_hazards;phase2_exceptions;phase3_spatial_locality;phase3_temporal_locality;phase3_subword_cache
+FC_HZD_06_id_stall,HZD,,,203,HIT,sample_hazards;phase1_load_use;phase2_branch_hazards;phase2_exceptions;phase3_spatial_locality;phase3_temporal_locality;phase3_subword_cache
+FC_HZD_07_ex_bubble,HZD,,,203,HIT,sample_hazards;phase1_load_use;phase2_branch_hazards;phase2_exceptions;phase3_spatial_locality;phase3_temporal_locality;phase3_subword_cache
+FC_HZD_08_all_three,HZD,,,203,HIT,sample_hazards;phase1_load_use;phase2_branch_hazards;phase2_exceptions;phase3_spatial_locality;phase3_temporal_locality;phase3_subword_cache
+FC_HZD_09_load_dest_x0,HZD,,,0,NOT HIT,
+FC_HZD_10a_invalid_idex_no_stall,HZD,,,548,HIT,phase0_basic;sample_hazards;phase1_exmem_forward;phase1_memwb_forward;phase1_forward_priority;phase1_load_use;phase1_x0;sample_branch;phase2_branches;phase2_backward;phase2_edges;phase2_branch_hazards;phase2_exceptions;phase2_perf_loop;phase2_perf_nested;phase2_perf_call;phase2_perf_alternate;phase2_perf_mod4;phase3_spatial_locality;phase3_temporal_locality;phase3_conflict_thrash;phase3_subword_cache
+FC_HZD_10b_invalid_idex_rd_match,HZD,,,0,NOT HIT,
+FC_HZD_11a_invalid_ifid_no_stall,HZD,,,399,HIT,phase0_basic;sample_hazards;phase1_exmem_forward;phase1_memwb_forward;phase1_forward_priority;phase1_load_use;phase1_x0;sample_branch;phase2_branches;phase2_backward;phase2_edges;phase2_branch_hazards;phase2_exceptions;phase2_perf_loop;phase2_perf_nested;phase2_perf_call;phase2_perf_alternate;phase2_perf_mod4;phase3_spatial_locality;phase3_temporal_locality;phase3_conflict_thrash;phase3_subword_cache
+FC_HZD_11b_invalid_ifid_with_load,HZD,,,0,NOT HIT,
+FC_HZD_12_alu_dependency_no_stall,HZD,,,1148,HIT,sample_hazards;phase1_exmem_forward;phase1_forward_priority;phase1_load_use;phase1_x0;sample_branch;phase2_branches;phase2_backward;phase2_edges;phase2_branch_hazards;phase2_exceptions;phase2_perf_loop;phase2_perf_nested;phase2_perf_call;phase2_perf_alternate;phase2_perf_mod4;phase3_spatial_locality;phase3_temporal_locality;phase3_conflict_thrash;phase3_subword_cache
+FC_HZD_13_stall_released,HZD,,,183,HIT,sample_hazards;phase1_load_use;phase2_branch_hazards;phase2_exceptions;phase3_spatial_locality;phase3_temporal_locality;phase3_subword_cache
+FC_HZD_14_bubble_inserted,HZD,,,183,HIT,sample_hazards;phase1_load_use;phase2_branch_hazards;phase2_exceptions;phase3_spatial_locality;phase3_temporal_locality;phase3_subword_cache
+FC_HZD_15_pipeline_resumes,HZD,,,177,HIT,sample_hazards;phase2_branch_hazards;phase3_spatial_locality;phase3_temporal_locality
+FC_HZD_16a_false_positive_rs2_field,HZD,,,0,NOT HIT,
+FC_HZD_16b_false_positive_rs1_field,HZD,,,0,NOT HIT,
+FC_HZD_17_stall_with_redirect,HZD,,,1,HIT,phase2_exceptions
+FC_HZD_X1a_rs1_only_response,HZD,,,14,HIT,phase2_branch_hazards;phase2_exceptions;phase3_subword_cache
+FC_HZD_X1b_rs2_only_response,HZD,,,177,HIT,phase2_branch_hazards;phase3_spatial_locality;phase3_temporal_locality
+FC_HZD_X1c_both_response,HZD,,,12,HIT,sample_hazards;phase1_load_use
+FC_HZD_X2a_rs1_only_recovery,HZD,,,1,HIT,phase2_branch_hazards
+FC_HZD_X2b_rs2_only_recovery,HZD,,,175,HIT,phase3_spatial_locality;phase3_temporal_locality
+FC_HZD_X2c_both_recovery,HZD,,,1,HIT,sample_hazards
+FC_FWD_01_exmem_to_a,FWD,,,833,HIT,sample_hazards;phase1_exmem_forward;phase1_forward_priority;sample_branch;phase2_backward;phase2_edges;phase2_branch_hazards;phase2_perf_loop;phase2_perf_nested;phase2_perf_call;phase2_perf_alternate;phase2_perf_mod4;phase3_spatial_locality;phase3_temporal_locality;phase3_conflict_thrash;phase3_subword_cache
+FC_FWD_02_exmem_to_b,FWD,,,196,HIT,sample_hazards;phase1_exmem_forward;phase1_forward_priority;phase1_load_use;phase1_x0;phase2_branches;phase2_edges;phase2_branch_hazards;phase2_exceptions;phase3_spatial_locality;phase3_temporal_locality;phase3_conflict_thrash;phase3_subword_cache
+FC_FWD_03_memwb_to_a,FWD,,,233,HIT,sample_hazards;phase1_memwb_forward;phase1_load_use;phase2_backward;phase2_edges;phase2_branch_hazards;phase2_perf_nested;phase2_perf_call;phase2_perf_alternate;phase2_perf_mod4;phase3_temporal_locality;phase3_subword_cache
+FC_FWD_04_memwb_to_b,FWD,,,289,HIT,sample_hazards;phase1_memwb_forward;phase1_load_use;sample_branch;phase2_backward;phase2_branch_hazards;phase2_perf_loop;phase3_spatial_locality;phase3_temporal_locality
+FC_FWD_05a_exmem_priority_a,FWD,,,32,HIT,phase1_forward_priority;phase2_backward;phase3_conflict_thrash;phase3_subword_cache
+FC_FWD_05b_exmem_priority_b,FWD,,,3,HIT,phase1_forward_priority;phase3_subword_cache
+FC_FWD_06_no_dependency,FWD,,,162,HIT,phase0_basic;sample_branch;phase2_branches;phase2_edges;phase2_branch_hazards;phase2_exceptions;phase2_perf_loop;phase2_perf_nested;phase2_perf_call;phase2_perf_alternate;phase2_perf_mod4;phase3_spatial_locality;phase3_temporal_locality;phase3_conflict_thrash
+FC_FWD_06b_rs2_unused,FWD,,,2068,HIT,phase0_basic;sample_hazards;phase1_exmem_forward;phase1_memwb_forward;phase1_forward_priority;phase1_load_use;phase1_x0;sample_branch;phase2_branches;phase2_backward;phase2_edges;phase2_branch_hazards;phase2_exceptions;phase2_perf_loop;phase2_perf_nested;phase2_perf_call;phase2_perf_alternate;phase2_perf_mod4;phase3_spatial_locality;phase3_temporal_locality;phase3_conflict_thrash;phase3_subword_cache
+FC_FWD_06c_rs1_unused,FWD,,,0,N/A,
+FC_FWD_06d_no_operands_used,FWD,,,149,HIT,phase0_basic;sample_hazards;phase1_exmem_forward;phase1_memwb_forward;phase1_forward_priority;phase1_load_use;sample_branch;phase2_branches;phase2_backward;phase2_edges;phase2_branch_hazards;phase2_exceptions;phase2_perf_loop;phase2_perf_nested;phase2_perf_call;phase2_perf_alternate;phase2_perf_mod4;phase3_spatial_locality;phase3_temporal_locality;phase3_conflict_thrash;phase3_subword_cache
+FC_FWD_06e_spurious_match_rs2_unused,FWD,,,299,HIT,phase1_memwb_forward;phase1_forward_priority;phase1_x0;phase2_branches;phase2_perf_alternate;phase3_spatial_locality;phase3_temporal_locality;phase3_conflict_thrash
+FC_FWD_06f_spurious_match_rs1_unused,FWD,,,0,NOT HIT,
+FC_FWD_07a_x0_rs1,FWD,,,452,HIT,phase0_basic;sample_hazards;phase1_exmem_forward;phase1_memwb_forward;phase1_forward_priority;phase1_load_use;phase1_x0;sample_branch;phase2_branches;phase2_backward;phase2_edges;phase2_branch_hazards;phase2_exceptions;phase2_perf_loop;phase2_perf_nested;phase2_perf_call;phase2_perf_alternate;phase2_perf_mod4;phase3_spatial_locality;phase3_temporal_locality;phase3_conflict_thrash;phase3_subword_cache
+FC_FWD_07b_x0_rs2,FWD,,,539,HIT,phase1_memwb_forward;phase1_forward_priority;phase2_backward;phase2_branch_hazards;phase2_exceptions;phase2_perf_loop;phase2_perf_nested;phase2_perf_call;phase2_perf_alternate;phase2_perf_mod4
+FC_FWD_07c_x0_rs1_with_x0_producer,FWD,,,68,HIT,phase0_basic;sample_hazards;phase1_exmem_forward;phase1_memwb_forward;phase1_forward_priority;phase1_load_use;phase1_x0;sample_branch;phase2_branches;phase2_backward;phase2_perf_loop;phase2_perf_nested;phase2_perf_alternate;phase2_perf_mod4;phase3_spatial_locality;phase3_temporal_locality;phase3_conflict_thrash;phase3_subword_cache
+FC_FWD_07d_x0_rs2_with_x0_producer,FWD,,,19,HIT,phase2_perf_call
+FC_FWD_08a_both_from_exmem,FWD,,,1,HIT,phase1_exmem_forward
+FC_FWD_08b_both_from_memwb,FWD,,,2,HIT,sample_hazards;phase1_load_use
+FC_FWD_08c_a_exmem_b_memwb,FWD,,,8,HIT,phase2_backward;phase2_perf_loop
+FC_FWD_08d_a_memwb_b_exmem,FWD,,,8,HIT,sample_hazards;phase2_edges;phase2_branch_hazards
+FC_INS_CAT_CAT_R,INS,Instruction category,,427,HIT,phase0_basic;sample_hazards;phase1_exmem_forward;phase1_memwb_forward;phase1_forward_priority;phase1_load_use;phase1_x0;sample_branch;phase2_perf_loop;phase3_spatial_locality;phase3_temporal_locality;phase3_conflict_thrash
+FC_INS_CAT_CAT_I_ALU,INS,Instruction category,,1886,HIT,phase0_basic;sample_hazards;phase1_exmem_forward;phase1_memwb_forward;phase1_forward_priority;phase1_load_use;phase1_x0;sample_branch;phase2_branches;phase2_backward;phase2_edges;phase2_branch_hazards;phase2_exceptions;phase2_perf_loop;phase2_perf_nested;phase2_perf_call;phase2_perf_alternate;phase2_perf_mod4;phase3_spatial_locality;phase3_temporal_locality;phase3_conflict_thrash;phase3_subword_cache
+FC_INS_CAT_CAT_I_LOAD,INS,Instruction category,,310,HIT,phase0_basic;sample_hazards;phase1_load_use;phase2_branch_hazards;phase2_exceptions;phase3_spatial_locality;phase3_temporal_locality;phase3_conflict_thrash;phase3_subword_cache
+FC_INS_CAT_CAT_I_JALR,INS,Instruction category,,43,HIT,phase2_exceptions;phase2_perf_call
+FC_INS_CAT_CAT_S,INS,Instruction category,,283,HIT,phase0_basic;sample_hazards;phase1_exmem_forward;phase1_load_use;sample_branch;phase2_branch_hazards;phase2_exceptions;phase2_perf_loop;phase2_perf_nested;phase2_perf_call;phase2_perf_alternate;phase2_perf_mod4;phase3_spatial_locality;phase3_temporal_locality;phase3_conflict_thrash;phase3_subword_cache
+FC_INS_CAT_CAT_B,INS,Instruction category,,920,HIT,sample_branch;phase2_branches;phase2_backward;phase2_edges;phase2_branch_hazards;phase2_exceptions;phase2_perf_loop;phase2_perf_nested;phase2_perf_call;phase2_perf_alternate;phase2_perf_mod4;phase3_spatial_locality;phase3_temporal_locality;phase3_conflict_thrash
+FC_INS_CAT_CAT_U,INS,Instruction category,,12,HIT,phase0_basic;phase2_edges;phase3_subword_cache
+FC_INS_CAT_CAT_J,INS,Instruction category,,58,HIT,phase2_exceptions;phase2_perf_call
+FC_INS_CAT_CAT_SYS,INS,Instruction category,,81,HIT,phase0_basic;sample_hazards;phase1_exmem_forward;phase1_memwb_forward;phase1_forward_priority;phase1_load_use;phase1_x0;sample_branch;phase2_branches;phase2_backward;phase2_edges;phase2_branch_hazards;phase2_exceptions;phase2_perf_loop;phase2_perf_nested;phase2_perf_call;phase2_perf_alternate;phase2_perf_mod4;phase3_spatial_locality;phase3_temporal_locality;phase3_conflict_thrash;phase3_subword_cache
+FC_INS_CAT_CAT_ILLEGAL,INS,Instruction category,,14,HIT,phase2_exceptions
+FC_INS_INSN_I_LUI,INS,Individual instruction,,12,HIT,phase0_basic;phase2_edges;phase3_subword_cache
+FC_INS_INSN_I_AUIPC,INS,Individual instruction,,0,NOT HIT,
+FC_INS_INSN_I_JAL,INS,Individual instruction,,58,HIT,phase2_exceptions;phase2_perf_call
+FC_INS_INSN_I_JALR,INS,Individual instruction,,43,HIT,phase2_exceptions;phase2_perf_call
+FC_INS_INSN_I_BEQ,INS,Individual instruction,,186,HIT,phase2_branches;phase2_backward;phase2_branch_hazards;phase2_exceptions;phase2_perf_alternate;phase2_perf_mod4
+FC_INS_INSN_I_BNE,INS,Individual instruction,,671,HIT,sample_branch;phase2_branches;phase2_backward;phase2_branch_hazards;phase2_exceptions;phase2_perf_loop;phase2_perf_nested;phase2_perf_call;phase2_perf_alternate;phase2_perf_mod4;phase3_spatial_locality;phase3_temporal_locality;phase3_conflict_thrash
+FC_INS_INSN_I_BLT,INS,Individual instruction,,12,HIT,phase2_branches;phase2_backward;phase2_edges
+FC_INS_INSN_I_BGE,INS,Individual instruction,,17,HIT,phase2_branches;phase2_backward;phase2_edges
+FC_INS_INSN_I_BLTU,INS,Individual instruction,,17,HIT,phase2_branches;phase2_backward;phase2_edges
+FC_INS_INSN_I_BGEU,INS,Individual instruction,,17,HIT,phase2_branches;phase2_backward;phase2_edges
+FC_INS_INSN_I_LB,INS,Individual instruction,,4,HIT,phase2_exceptions;phase3_subword_cache
+FC_INS_INSN_I_LH,INS,Individual instruction,,8,HIT,phase2_exceptions;phase3_subword_cache
+FC_INS_INSN_I_LW,INS,Individual instruction,,296,HIT,phase0_basic;sample_hazards;phase1_load_use;phase2_branch_hazards;phase2_exceptions;phase3_spatial_locality;phase3_temporal_locality;phase3_conflict_thrash;phase3_subword_cache
+FC_INS_INSN_I_LBU,INS,Individual instruction,,1,HIT,phase3_subword_cache
+FC_INS_INSN_I_LHU,INS,Individual instruction,,1,HIT,phase3_subword_cache
+FC_INS_INSN_I_SB,INS,Individual instruction,,18,HIT,phase2_exceptions;phase3_subword_cache
+FC_INS_INSN_I_SH,INS,Individual instruction,,3,HIT,phase2_exceptions;phase3_subword_cache
+FC_INS_INSN_I_SW,INS,Individual instruction,,262,HIT,phase0_basic;sample_hazards;phase1_exmem_forward;phase1_load_use;sample_branch;phase2_branch_hazards;phase2_exceptions;phase2_perf_loop;phase2_perf_nested;phase2_perf_call;phase2_perf_alternate;phase2_perf_mod4;phase3_spatial_locality;phase3_temporal_locality;phase3_conflict_thrash;phase3_subword_cache
+FC_INS_INSN_I_ADDI,INS,Individual instruction,,1742,HIT,phase0_basic;sample_hazards;phase1_exmem_forward;phase1_memwb_forward;phase1_forward_priority;phase1_load_use;phase1_x0;sample_branch;phase2_branches;phase2_backward;phase2_edges;phase2_branch_hazards;phase2_exceptions;phase2_perf_loop;phase2_perf_nested;phase2_perf_call;phase2_perf_alternate;phase2_perf_mod4;phase3_spatial_locality;phase3_temporal_locality;phase3_conflict_thrash;phase3_subword_cache
+FC_INS_INSN_I_SLTI,INS,Individual instruction,,0,NOT HIT,
+FC_INS_INSN_I_SLTIU,INS,Individual instruction,,0,NOT HIT,
+FC_INS_INSN_I_XORI,INS,Individual instruction,,0,NOT HIT,
+FC_INS_INSN_I_ORI,INS,Individual instruction,,0,NOT HIT,
+FC_INS_INSN_I_ANDI,INS,Individual instruction,,144,HIT,phase2_perf_alternate;phase2_perf_mod4
+FC_INS_INSN_I_SLLI,INS,Individual instruction,,0,NOT HIT,
+FC_INS_INSN_I_SRLI,INS,Individual instruction,,0,NOT HIT,
+FC_INS_INSN_I_SRAI,INS,Individual instruction,,0,NOT HIT,
+FC_INS_INSN_I_ADD,INS,Individual instruction,,424,HIT,phase0_basic;sample_hazards;phase1_exmem_forward;phase1_memwb_forward;phase1_forward_priority;phase1_load_use;phase1_x0;sample_branch;phase2_perf_loop;phase3_spatial_locality;phase3_temporal_locality;phase3_conflict_thrash
+FC_INS_INSN_I_SUB,INS,Individual instruction,,2,HIT,phase0_basic;sample_hazards
+FC_INS_INSN_I_SLL,INS,Individual instruction,,0,NOT HIT,
+FC_INS_INSN_I_SLT,INS,Individual instruction,,0,NOT HIT,
+FC_INS_INSN_I_SLTU,INS,Individual instruction,,0,NOT HIT,
+FC_INS_INSN_I_XOR,INS,Individual instruction,,1,HIT,phase0_basic
+FC_INS_INSN_I_SRL,INS,Individual instruction,,0,NOT HIT,
+FC_INS_INSN_I_SRA,INS,Individual instruction,,0,NOT HIT,
+FC_INS_INSN_I_OR,INS,Individual instruction,,0,NOT HIT,
+FC_INS_INSN_I_AND,INS,Individual instruction,,0,NOT HIT,
+FC_INS_INSN_I_ECALL,INS,Individual instruction,,1,HIT,phase2_exceptions
+FC_INS_INSN_I_EBREAK,INS,Individual instruction,,80,HIT,phase0_basic;sample_hazards;phase1_exmem_forward;phase1_memwb_forward;phase1_forward_priority;phase1_load_use;phase1_x0;sample_branch;phase2_branches;phase2_backward;phase2_edges;phase2_branch_hazards;phase2_exceptions;phase2_perf_loop;phase2_perf_nested;phase2_perf_call;phase2_perf_alternate;phase2_perf_mod4;phase3_spatial_locality;phase3_temporal_locality;phase3_conflict_thrash;phase3_subword_cache
+FC_INS_INSN_I_ILLEGAL,INS,Individual instruction,,14,HIT,phase2_exceptions
+FC_INS_RD_x0,INS,rd register,,178,HIT,phase0_basic;sample_hazards;phase1_exmem_forward;phase1_memwb_forward;phase1_forward_priority;phase1_load_use;phase1_x0;sample_branch;phase2_branches;phase2_backward;phase2_edges;phase2_branch_hazards;phase2_exceptions;phase2_perf_loop;phase2_perf_nested;phase2_perf_call;phase2_perf_alternate;phase2_perf_mod4;phase3_spatial_locality;phase3_temporal_locality;phase3_conflict_thrash;phase3_subword_cache
+FC_INS_RD_x1,INS,rd register,,538,HIT,phase0_basic;sample_hazards;phase1_exmem_forward;phase1_memwb_forward;phase1_forward_priority;phase1_load_use;phase1_x0;sample_branch;phase2_branches;phase2_backward;phase2_edges;phase2_branch_hazards;phase2_exceptions;phase2_perf_loop;phase2_perf_nested;phase2_perf_call;phase2_perf_alternate;phase2_perf_mod4;phase3_spatial_locality;phase3_temporal_locality;phase3_conflict_thrash;phase3_subword_cache
+FC_INS_RD_x2,INS,rd register,,335,HIT,phase0_basic;sample_hazards;phase1_exmem_forward;phase1_memwb_forward;phase1_forward_priority;phase1_load_use;phase1_x0;sample_branch;phase2_branches;phase2_backward;phase2_edges;phase2_branch_hazards;phase2_perf_loop;phase2_perf_nested;phase2_perf_alternate;phase2_perf_mod4;phase3_spatial_locality;phase3_temporal_locality;phase3_conflict_thrash;phase3_subword_cache
+FC_INS_RD_x3,INS,rd register,,437,HIT,phase0_basic;sample_hazards;phase1_exmem_forward;phase1_forward_priority;phase1_load_use;sample_branch;phase2_branches;phase2_backward;phase2_edges;phase2_branch_hazards;phase2_exceptions;phase2_perf_alternate;phase2_perf_mod4;phase3_spatial_locality;phase3_temporal_locality;phase3_conflict_thrash;phase3_subword_cache
+FC_INS_RD_x4,INS,rd register,,194,HIT,phase0_basic;sample_hazards;phase1_memwb_forward;phase1_forward_priority;phase2_backward;phase2_edges;phase2_branch_hazards;phase2_perf_nested;phase3_spatial_locality;phase3_temporal_locality;phase3_conflict_thrash;phase3_subword_cache
+FC_INS_RD_x5,INS,rd register,,61,HIT,phase0_basic;sample_hazards;phase1_memwb_forward;phase2_backward;phase2_branch_hazards;phase2_perf_call;phase3_spatial_locality;phase3_conflict_thrash;phase3_subword_cache
+FC_INS_RD_x6,INS,rd register,,393,HIT,phase0_basic;sample_hazards;phase1_memwb_forward;phase2_backward;phase2_branch_hazards;phase2_exceptions;phase2_perf_call;phase3_spatial_locality;phase3_temporal_locality;phase3_conflict_thrash;phase3_subword_cache
+FC_INS_RD_x7,INS,rd register,,21,HIT,phase0_basic;phase1_memwb_forward;phase2_backward;phase2_branch_hazards;phase2_exceptions;phase3_conflict_thrash;phase3_subword_cache
+FC_INS_RD_x8,INS,rd register,,23,HIT,phase0_basic;phase2_backward;phase2_branch_hazards;phase3_conflict_thrash;phase3_subword_cache
+FC_INS_RD_x9,INS,rd register,,8,HIT,phase0_basic;phase2_branch_hazards;phase3_subword_cache
+FC_INS_RD_x10,INS,rd register,,15,HIT,phase0_basic;phase2_edges;phase3_temporal_locality;phase3_conflict_thrash;phase3_subword_cache
+FC_INS_RD_x11,INS,rd register,,44,HIT,phase0_basic;phase2_branches;phase2_exceptions;phase3_temporal_locality;phase3_conflict_thrash;phase3_subword_cache
+FC_INS_RD_x12,INS,rd register,,309,HIT,phase0_basic;phase2_branches;phase2_edges;phase2_exceptions;phase3_temporal_locality;phase3_conflict_thrash;phase3_subword_cache
+FC_INS_RD_x13,INS,rd register,,30,HIT,phase0_basic;phase2_branches;phase2_exceptions;phase3_conflict_thrash;phase3_subword_cache
+FC_INS_RD_x14,INS,rd register,,12,HIT,phase0_basic;phase2_branches;phase2_exceptions;phase3_conflict_thrash;phase3_subword_cache
+FC_INS_RD_x15,INS,rd register,,22,HIT,phase0_basic;phase2_branches;phase2_exceptions;phase3_conflict_thrash;phase3_subword_cache
+FC_INS_RD_x16,INS,rd register,,50,HIT,phase2_branches;phase3_conflict_thrash;phase3_subword_cache
+FC_INS_RD_x17,INS,rd register,,6,HIT,phase2_exceptions
+FC_INS_RD_x18,INS,rd register,,0,NOT HIT,
+FC_INS_RD_x19,INS,rd register,,0,NOT HIT,
+FC_INS_RD_x20,INS,rd register,,17,HIT,phase2_exceptions
+FC_INS_RD_x21,INS,rd register,,1,HIT,phase2_exceptions
+FC_INS_RD_x22,INS,rd register,,1,HIT,phase2_exceptions
+FC_INS_RD_x23,INS,rd register,,1,HIT,phase2_exceptions
+FC_INS_RD_x24,INS,rd register,,1,HIT,phase2_exceptions
+FC_INS_RD_x25,INS,rd register,,0,NOT HIT,
+FC_INS_RD_x26,INS,rd register,,0,NOT HIT,
+FC_INS_RD_x27,INS,rd register,,0,NOT HIT,
+FC_INS_RD_x28,INS,rd register,,0,NOT HIT,
+FC_INS_RD_x29,INS,rd register,,0,NOT HIT,
+FC_INS_RD_x30,INS,rd register,,3,HIT,phase2_branch_hazards;phase2_exceptions
+FC_INS_RD_x31,INS,rd register,,36,HIT,phase2_exceptions
+FC_INS_RS1_x0,INS,rs1 register,,493,HIT,phase0_basic;sample_hazards;phase1_exmem_forward;phase1_memwb_forward;phase1_forward_priority;phase1_load_use;phase1_x0;sample_branch;phase2_branches;phase2_backward;phase2_edges;phase2_branch_hazards;phase2_exceptions;phase2_perf_loop;phase2_perf_nested;phase2_perf_call;phase2_perf_alternate;phase2_perf_mod4;phase3_spatial_locality;phase3_temporal_locality;phase3_conflict_thrash;phase3_subword_cache
+FC_INS_RS1_x1,INS,rs1 register,,1352,HIT,phase0_basic;sample_hazards;phase1_exmem_forward;phase1_memwb_forward;phase1_forward_priority;sample_branch;phase2_branches;phase2_backward;phase2_edges;phase2_branch_hazards;phase2_exceptions;phase2_perf_loop;phase2_perf_nested;phase2_perf_call;phase2_perf_alternate;phase2_perf_mod4;phase3_spatial_locality;phase3_temporal_locality;phase3_conflict_thrash;phase3_subword_cache
+FC_INS_RS1_x2,INS,rs1 register,,447,HIT,phase1_load_use;phase2_branches;phase2_backward;phase2_edges;phase2_perf_loop;phase2_perf_nested;phase2_perf_alternate;phase2_perf_mod4;phase3_conflict_thrash;phase3_subword_cache
+FC_INS_RS1_x3,INS,rs1 register,,632,HIT,phase0_basic;sample_branch;phase2_edges;phase2_branch_hazards;phase2_exceptions;phase2_perf_alternate;phase2_perf_mod4;phase3_spatial_locality;phase3_temporal_locality;phase3_conflict_thrash;phase3_subword_cache
+FC_INS_RS1_x4,INS,rs1 register,,231,HIT,sample_hazards;phase2_backward;phase2_perf_nested;phase3_spatial_locality;phase3_temporal_locality;phase3_conflict_thrash;phase3_subword_cache
+FC_INS_RS1_x5,INS,rs1 register,,64,HIT,sample_hazards;phase2_branch_hazards;phase2_perf_call;phase3_spatial_locality
+FC_INS_RS1_x6,INS,rs1 register,,196,HIT,phase0_basic;phase2_backward;phase2_perf_call;phase3_temporal_locality
+FC_INS_RS1_x7,INS,rs1 register,,17,HIT,phase2_backward;phase3_subword_cache
+FC_INS_RS1_x8,INS,rs1 register,,12,HIT,phase2_backward;phase2_branch_hazards
+FC_INS_RS1_x9,INS,rs1 register,,1,HIT,phase2_branch_hazards
+FC_INS_RS1_x10,INS,rs1 register,,0,NOT HIT,
+FC_INS_RS1_x11,INS,rs1 register,,96,HIT,phase3_temporal_locality;phase3_conflict_thrash
+FC_INS_RS1_x12,INS,rs1 register,,282,HIT,phase3_temporal_locality;phase3_conflict_thrash
+FC_INS_RS1_x13,INS,rs1 register,,13,HIT,phase3_conflict_thrash
+FC_INS_RS1_x14,INS,rs1 register,,0,NOT HIT,
+FC_INS_RS1_x15,INS,rs1 register,,0,NOT HIT,
+FC_INS_RS1_x16,INS,rs1 register,,0,NOT HIT,
+FC_INS_RS1_x17,INS,rs1 register,,0,NOT HIT,
+FC_INS_RS1_x18,INS,rs1 register,,0,NOT HIT,
+FC_INS_RS1_x19,INS,rs1 register,,0,NOT HIT,
+FC_INS_RS1_x20,INS,rs1 register,,17,HIT,phase2_exceptions
+FC_INS_RS1_x21,INS,rs1 register,,0,NOT HIT,
+FC_INS_RS1_x22,INS,rs1 register,,0,NOT HIT,
+FC_INS_RS1_x23,INS,rs1 register,,0,NOT HIT,
+FC_INS_RS1_x24,INS,rs1 register,,0,NOT HIT,
+FC_INS_RS1_x25,INS,rs1 register,,0,NOT HIT,
+FC_INS_RS1_x26,INS,rs1 register,,0,NOT HIT,
+FC_INS_RS1_x27,INS,rs1 register,,0,NOT HIT,
+FC_INS_RS1_x28,INS,rs1 register,,0,NOT HIT,
+FC_INS_RS1_x29,INS,rs1 register,,0,NOT HIT,
+FC_INS_RS1_x30,INS,rs1 register,,0,NOT HIT,
+FC_INS_RS1_x31,INS,rs1 register,,16,HIT,phase2_exceptions
+FC_INS_RS2_x0,INS,rs2 register,,549,HIT,phase1_memwb_forward;phase1_forward_priority;phase2_backward;phase2_branch_hazards;phase2_exceptions;phase2_perf_loop;phase2_perf_nested;phase2_perf_call;phase2_perf_alternate;phase2_perf_mod4
+FC_INS_RS2_x1,INS,rs2 register,,181,HIT,phase0_basic;sample_hazards;phase1_exmem_forward;phase1_load_use;phase1_x0;sample_branch;phase2_branches;phase2_edges;phase2_branch_hazards;phase2_exceptions;phase2_perf_loop
+FC_INS_RS2_x2,INS,rs2 register,,253,HIT,phase0_basic;sample_hazards;phase1_load_use;sample_branch;phase2_branches;phase2_edges;phase2_branch_hazards;phase2_perf_loop;phase2_perf_alternate;phase2_perf_mod4;phase3_spatial_locality;phase3_temporal_locality
+FC_INS_RS2_x3,INS,rs2 register,,28,HIT,sample_hazards;phase1_exmem_forward;phase1_forward_priority;sample_branch;phase2_branches;phase2_backward;phase3_subword_cache
+FC_INS_RS2_x4,INS,rs2 register,,41,HIT,sample_hazards;phase2_edges;phase2_branch_hazards;phase2_perf_nested;phase3_spatial_locality;phase3_temporal_locality
+FC_INS_RS2_x5,INS,rs2 register,,16,HIT,phase0_basic;phase1_memwb_forward;phase2_backward;phase3_conflict_thrash
+FC_INS_RS2_x6,INS,rs2 register,,344,HIT,phase2_perf_call;phase3_spatial_locality;phase3_temporal_locality;phase3_conflict_thrash;phase3_subword_cache
+FC_INS_RS2_x7,INS,rs2 register,,7,HIT,phase3_conflict_thrash;phase3_subword_cache
+FC_INS_RS2_x8,INS,rs2 register,,11,HIT,phase3_conflict_thrash
+FC_INS_RS2_x9,INS,rs2 register,,0,NOT HIT,
+FC_INS_RS2_x10,INS,rs2 register,,68,HIT,phase3_temporal_locality;phase3_conflict_thrash
+FC_INS_RS2_x11,INS,rs2 register,,0,NOT HIT,
+FC_INS_RS2_x12,INS,rs2 register,,0,NOT HIT,
+FC_INS_RS2_x13,INS,rs2 register,,67,HIT,phase3_conflict_thrash;phase3_subword_cache
+FC_INS_RS2_x14,INS,rs2 register,,48,HIT,phase3_conflict_thrash
+FC_INS_RS2_x15,INS,rs2 register,,8,HIT,phase3_conflict_thrash
+FC_INS_RS2_x16,INS,rs2 register,,8,HIT,phase3_conflict_thrash
+FC_INS_RS2_x17,INS,rs2 register,,0,NOT HIT,
+FC_INS_RS2_x18,INS,rs2 register,,0,NOT HIT,
+FC_INS_RS2_x19,INS,rs2 register,,0,NOT HIT,
+FC_INS_RS2_x20,INS,rs2 register,,0,NOT HIT,
+FC_INS_RS2_x21,INS,rs2 register,,0,NOT HIT,
+FC_INS_RS2_x22,INS,rs2 register,,0,NOT HIT,
+FC_INS_RS2_x23,INS,rs2 register,,0,NOT HIT,
+FC_INS_RS2_x24,INS,rs2 register,,1,HIT,phase2_exceptions
+FC_INS_RS2_x25,INS,rs2 register,,0,NOT HIT,
+FC_INS_RS2_x26,INS,rs2 register,,0,NOT HIT,
+FC_INS_RS2_x27,INS,rs2 register,,0,NOT HIT,
+FC_INS_RS2_x28,INS,rs2 register,,0,NOT HIT,
+FC_INS_RS2_x29,INS,rs2 register,,0,NOT HIT,
+FC_INS_RS2_x30,INS,rs2 register,,0,NOT HIT,
+FC_INS_RS2_x31,INS,rs2 register,,0,NOT HIT,
+FC_INS_IMM_I_ALU_zero,INS,Immediate values,,215,HIT,phase0_basic;sample_hazards;phase1_exmem_forward;phase1_memwb_forward;phase1_forward_priority;phase1_load_use;phase1_x0;sample_branch;phase2_branches;phase2_backward;phase2_edges;phase2_branch_hazards;phase2_exceptions;phase2_perf_loop;phase2_perf_nested;phase2_perf_call;phase2_perf_alternate;phase2_perf_mod4;phase3_spatial_locality;phase3_temporal_locality;phase3_conflict_thrash;phase3_subword_cache
+FC_INS_IMM_I_ALU_plus1,INS,Immediate values,,784,HIT,phase0_basic;phase1_memwb_forward;phase1_forward_priority;sample_branch;phase2_branches;phase2_backward;phase2_edges;phase2_branch_hazards;phase2_exceptions;phase2_perf_nested;phase2_perf_alternate;phase2_perf_mod4;phase3_spatial_locality;phase3_temporal_locality;phase3_conflict_thrash;phase3_subword_cache
+FC_INS_IMM_I_ALU_minus1,INS,Immediate values,,397,HIT,phase2_branches;phase2_backward;phase2_edges;phase2_perf_loop;phase2_perf_nested;phase2_perf_call;phase2_perf_alternate;phase2_perf_mod4
+FC_INS_IMM_I_ALU_max2047,INS,Immediate values,,0,NOT HIT,
+FC_INS_IMM_I_ALU_minm2048,INS,Immediate values,,0,NOT HIT,
+FC_INS_IMM_I_ALU_pos_other,INS,Immediate values,,490,HIT,phase0_basic;sample_hazards;phase1_exmem_forward;phase1_memwb_forward;phase1_forward_priority;phase1_load_use;phase1_x0;sample_branch;phase2_backward;phase2_edges;phase2_branch_hazards;phase2_exceptions;phase2_perf_loop;phase2_perf_nested;phase2_perf_call;phase2_perf_alternate;phase2_perf_mod4;phase3_spatial_locality;phase3_temporal_locality;phase3_conflict_thrash;phase3_subword_cache
+FC_INS_IMM_I_ALU_neg_other,INS,Immediate values,,0,NOT HIT,
+FC_INS_IMM_LOAD_zero,INS,Immediate values,,279,HIT,phase0_basic;sample_hazards;phase1_load_use;phase2_branch_hazards;phase2_exceptions;phase3_spatial_locality;phase3_temporal_locality;phase3_conflict_thrash;phase3_subword_cache
+FC_INS_IMM_LOAD_plus1,INS,Immediate values,,3,HIT,phase3_subword_cache
+FC_INS_IMM_LOAD_minus1,INS,Immediate values,,0,NOT HIT,
+FC_INS_IMM_LOAD_max2047,INS,Immediate values,,0,NOT HIT,
+FC_INS_IMM_LOAD_minm2048,INS,Immediate values,,0,NOT HIT,
+FC_INS_IMM_LOAD_pos_other,INS,Immediate values,,28,HIT,phase2_branch_hazards;phase2_exceptions;phase3_subword_cache
+FC_INS_IMM_LOAD_neg_other,INS,Immediate values,,0,NOT HIT,
+FC_INS_IMM_STORE_zero,INS,Immediate values,,248,HIT,phase0_basic;sample_hazards;phase1_exmem_forward;phase1_load_use;phase2_branch_hazards;phase2_exceptions;phase2_perf_loop;phase2_perf_nested;phase2_perf_call;phase2_perf_alternate;phase2_perf_mod4;phase3_spatial_locality;phase3_temporal_locality;phase3_conflict_thrash;phase3_subword_cache
+FC_INS_IMM_STORE_plus1,INS,Immediate values,,1,HIT,phase3_subword_cache
+FC_INS_IMM_STORE_minus1,INS,Immediate values,,0,NOT HIT,
+FC_INS_IMM_STORE_max2047,INS,Immediate values,,0,NOT HIT,
+FC_INS_IMM_STORE_minm2048,INS,Immediate values,,0,NOT HIT,
+FC_INS_IMM_STORE_pos_other,INS,Immediate values,,34,HIT,sample_branch;phase2_exceptions;phase3_subword_cache
+FC_INS_IMM_STORE_neg_other,INS,Immediate values,,0,NOT HIT,
+FC_INS_IMM_JALR_zero,INS,Immediate values,,43,HIT,phase2_exceptions;phase2_perf_call
+FC_INS_IMM_JALR_plus1,INS,Immediate values,,0,NOT HIT,
+FC_INS_IMM_JALR_minus1,INS,Immediate values,,0,NOT HIT,
+FC_INS_IMM_JALR_max2047,INS,Immediate values,,0,NOT HIT,
+FC_INS_IMM_JALR_minm2048,INS,Immediate values,,0,NOT HIT,
+FC_INS_IMM_JALR_pos_other,INS,Immediate values,,0,NOT HIT,
+FC_INS_IMM_JALR_neg_other,INS,Immediate values,,0,NOT HIT,
+FC_INS_IMM_LUI_zero,INS,Immediate values,,8,HIT,phase0_basic
+FC_INS_IMM_LUI_lowest_nonzero,INS,Immediate values,,0,NOT HIT,
+FC_INS_IMM_LUI_msb_only,INS,Immediate values,,2,HIT,phase2_edges
+FC_INS_IMM_LUI_all_ones,INS,Immediate values,,0,NOT HIT,
+FC_INS_IMM_LUI_other,INS,Immediate values,,2,HIT,phase3_subword_cache
+FC_INS_IMM_AUIPC_zero,INS,Immediate values,,0,NOT HIT,
+FC_INS_IMM_AUIPC_lowest_nonzero,INS,Immediate values,,0,NOT HIT,
+FC_INS_IMM_AUIPC_msb_only,INS,Immediate values,,0,NOT HIT,
+FC_INS_IMM_AUIPC_all_ones,INS,Immediate values,,0,NOT HIT,
+FC_INS_IMM_AUIPC_other,INS,Immediate values,,0,NOT HIT,
+FC_INS_IMM_SLLI_shamt0,INS,Immediate values,,0,NOT HIT,
+FC_INS_IMM_SLLI_shamt1,INS,Immediate values,,0,NOT HIT,
+FC_INS_IMM_SLLI_shamt31,INS,Immediate values,,0,NOT HIT,
+FC_INS_IMM_SLLI_shamt_other,INS,Immediate values,,0,NOT HIT,
+FC_INS_IMM_SRLI_shamt0,INS,Immediate values,,0,NOT HIT,
+FC_INS_IMM_SRLI_shamt1,INS,Immediate values,,0,NOT HIT,
+FC_INS_IMM_SRLI_shamt31,INS,Immediate values,,0,NOT HIT,
+FC_INS_IMM_SRLI_shamt_other,INS,Immediate values,,0,NOT HIT,
+FC_INS_IMM_SRAI_shamt0,INS,Immediate values,,0,NOT HIT,
+FC_INS_IMM_SRAI_shamt1,INS,Immediate values,,0,NOT HIT,
+FC_INS_IMM_SRAI_shamt31,INS,Immediate values,,0,NOT HIT,
+FC_INS_IMM_SRAI_shamt_other,INS,Immediate values,,0,NOT HIT,
+FC_INS_X_ALU_ALU_ADD_RS2,INS,Cross coverage,,399,HIT,phase0_basic;sample_hazards;phase1_exmem_forward;phase1_memwb_forward;phase1_forward_priority;phase1_load_use;phase1_x0;sample_branch;phase2_perf_loop;phase3_spatial_locality;phase3_temporal_locality;phase3_conflict_thrash
+FC_INS_X_ALU_ALU_ADD_IMM,INS,Cross coverage,,1710,HIT,phase0_basic;sample_hazards;phase1_exmem_forward;phase1_memwb_forward;phase1_forward_priority;phase1_load_use;phase1_x0;sample_branch;phase2_branches;phase2_backward;phase2_edges;phase2_branch_hazards;phase2_exceptions;phase2_perf_loop;phase2_perf_nested;phase2_perf_call;phase2_perf_alternate;phase2_perf_mod4;phase3_spatial_locality;phase3_temporal_locality;phase3_conflict_thrash;phase3_subword_cache
+FC_INS_X_ALU_ALU_SUB_RS2,INS,Cross coverage,,7,HIT,phase0_basic;sample_hazards
+FC_INS_X_ALU_ALU_AND_RS2,INS,Cross coverage,,0,NOT HIT,
+FC_INS_X_ALU_ALU_AND_IMM,INS,Cross coverage,,154,HIT,phase2_perf_alternate;phase2_perf_mod4
+FC_INS_X_ALU_ALU_OR_RS2,INS,Cross coverage,,0,NOT HIT,
+FC_INS_X_ALU_ALU_OR_IMM,INS,Cross coverage,,0,NOT HIT,
+FC_INS_X_ALU_ALU_XOR_RS2,INS,Cross coverage,,6,HIT,phase0_basic
+FC_INS_X_ALU_ALU_XOR_IMM,INS,Cross coverage,,0,NOT HIT,
+FC_INS_X_ALU_ALU_SLL_RS2,INS,Cross coverage,,0,NOT HIT,
+FC_INS_X_ALU_ALU_SLL_IMM,INS,Cross coverage,,0,NOT HIT,
+FC_INS_X_ALU_ALU_SRL_RS2,INS,Cross coverage,,0,NOT HIT,
+FC_INS_X_ALU_ALU_SRL_IMM,INS,Cross coverage,,0,NOT HIT,
+FC_INS_X_ALU_ALU_SRA_RS2,INS,Cross coverage,,0,NOT HIT,
+FC_INS_X_ALU_ALU_SRA_IMM,INS,Cross coverage,,0,NOT HIT,
+FC_INS_X_ALU_ALU_SLT_RS2,INS,Cross coverage,,0,NOT HIT,
+FC_INS_X_ALU_ALU_SLT_IMM,INS,Cross coverage,,0,NOT HIT,
+FC_INS_X_ALU_ALU_SLTU_RS2,INS,Cross coverage,,0,NOT HIT,
+FC_INS_X_ALU_ALU_SLTU_IMM,INS,Cross coverage,,0,NOT HIT,
+FC_INS_X_ALU_ALU_LUI_IMM,INS,Cross coverage,,27,HIT,phase0_basic;phase2_edges;phase3_subword_cache
+FC_INS_REG_rs1_eq_rs2,INS,Register relationships,,8,HIT,sample_hazards;phase1_exmem_forward;phase1_load_use
+FC_INS_REG_rd_eq_rs1,INS,Register relationships,,1754,HIT,sample_branch;phase2_backward;phase2_edges;phase2_exceptions;phase2_perf_loop;phase2_perf_nested;phase2_perf_call;phase2_perf_alternate;phase2_perf_mod4;phase3_spatial_locality;phase3_temporal_locality;phase3_conflict_thrash;phase3_subword_cache
+FC_INS_REG_rd_eq_rs2,INS,Register relationships,,0,NOT HIT,
+FC_INS_REG_rd_eq_rs1_eq_rs2,INS,Register relationships,,0,NOT HIT,
+FC_INS_REG_rs1_is_x0,INS,Register relationships,,493,HIT,phase0_basic;sample_hazards;phase1_exmem_forward;phase1_memwb_forward;phase1_forward_priority;phase1_load_use;phase1_x0;sample_branch;phase2_branches;phase2_backward;phase2_edges;phase2_branch_hazards;phase2_exceptions;phase2_perf_loop;phase2_perf_nested;phase2_perf_call;phase2_perf_alternate;phase2_perf_mod4;phase3_spatial_locality;phase3_temporal_locality;phase3_conflict_thrash;phase3_subword_cache
+FC_INS_REG_rs2_is_x0,INS,Register relationships,,549,HIT,phase1_memwb_forward;phase1_forward_priority;phase2_backward;phase2_branch_hazards;phase2_exceptions;phase2_perf_loop;phase2_perf_nested;phase2_perf_call;phase2_perf_alternate;phase2_perf_mod4
+FC_INS_REG_nop,INS,Register relationships,,139,HIT,phase0_basic;sample_hazards;phase1_exmem_forward;phase1_memwb_forward;phase1_forward_priority;phase1_load_use;phase1_x0;sample_branch;phase2_branches;phase2_backward;phase2_edges;phase2_branch_hazards;phase2_perf_loop;phase2_perf_nested;phase2_perf_alternate;phase2_perf_mod4;phase3_spatial_locality;phase3_temporal_locality;phase3_conflict_thrash;phase3_subword_cache
+FC_INS_REG_jal_call_ra,INS,Register relationships,,20,HIT,phase2_perf_call
+FC_INS_REG_jalr_ret,INS,Register relationships,,21,HIT,phase2_perf_call
+FC_INS_X_rd_x0_R,INS,Cross coverage,,0,NOT HIT,
+FC_INS_X_rd_x0_I_ALU,INS,Cross coverage,,140,HIT,phase0_basic;sample_hazards;phase1_exmem_forward;phase1_memwb_forward;phase1_forward_priority;phase1_load_use;phase1_x0;sample_branch;phase2_branches;phase2_backward;phase2_edges;phase2_branch_hazards;phase2_perf_loop;phase2_perf_nested;phase2_perf_alternate;phase2_perf_mod4;phase3_spatial_locality;phase3_temporal_locality;phase3_conflict_thrash;phase3_subword_cache
+FC_INS_X_rd_x0_LOAD,INS,Cross coverage,,0,NOT HIT,
+FC_INS_X_rd_x0_JALR,INS,Cross coverage,,37,HIT,phase2_exceptions;phase2_perf_call
+FC_INS_X_rd_x0_U,INS,Cross coverage,,0,NOT HIT,
+FC_INS_X_rd_x0_J,INS,Cross coverage,,1,HIT,phase2_exceptions
+FC_INS_X_rd_eq_rs1_R,INS,Cross coverage,,408,HIT,sample_branch;phase2_perf_loop;phase3_spatial_locality;phase3_temporal_locality;phase3_conflict_thrash
+FC_INS_X_rd_eq_rs1_I_ALU,INS,Cross coverage,,1346,HIT,sample_branch;phase2_backward;phase2_edges;phase2_exceptions;phase2_perf_loop;phase2_perf_nested;phase2_perf_call;phase2_perf_alternate;phase2_perf_mod4;phase3_spatial_locality;phase3_temporal_locality;phase3_conflict_thrash;phase3_subword_cache
+FC_INS_X_rd_eq_rs1_LOAD,INS,Cross coverage,,0,NOT HIT,
+FC_INS_X_rd_eq_rs1_JALR,INS,Cross coverage,,0,NOT HIT,
+FC_INS_IMM_jal_forward,INS,Immediate values,,58,HIT,phase2_exceptions;phase2_perf_call
+FC_INS_IMM_jal_backward,INS,Immediate values,,0,NOT HIT,
+FC_INS_DIAG_shift_nonstd_funct7,INS,Diagnostics,,0,NOT HIT,
+FC_ALU_ADD_ovf_pos,ALU,ADD,,0,NOT HIT,
+FC_ALU_ADD_ovf_neg,ALU,ADD,,1,HIT,phase2_edges
+FC_ALU_ADD_carry_out,ALU,ADD,,394,HIT,phase2_backward;phase2_edges;phase2_perf_loop;phase2_perf_nested;phase2_perf_call;phase2_perf_alternate;phase2_perf_mod4
+FC_ALU_ADD_zero_result,ALU,ADD,,170,HIT,phase0_basic;sample_hazards;phase1_exmem_forward;phase1_memwb_forward;phase1_forward_priority;phase1_load_use;phase1_x0;sample_branch;phase2_branches;phase2_backward;phase2_exceptions;phase2_perf_loop;phase2_perf_nested;phase2_perf_call;phase2_perf_alternate;phase2_perf_mod4;phase3_spatial_locality;phase3_temporal_locality;phase3_conflict_thrash;phase3_subword_cache
+FC_ALU_SUB_ovf,ALU,SUB,,0,NOT HIT,
+FC_ALU_SUB_borrow,ALU,SUB,,0,NOT HIT,
+FC_ALU_SUB_equal_operands,ALU,SUB,,0,NOT HIT,
+FC_ALU_SLT_result1,ALU,SLT,,0,NOT HIT,
+FC_ALU_SLT_result0,ALU,SLT,,0,NOT HIT,
+FC_ALU_SLT_equal_operands,ALU,SLT,,0,NOT HIT,
+FC_ALU_SLT_sign_differs,ALU,SLT,,0,NOT HIT,
+FC_ALU_SLTU_result1,ALU,SLTU,,0,NOT HIT,
+FC_ALU_SLTU_result0,ALU,SLTU,,0,NOT HIT,
+FC_ALU_SLTU_equal_operands,ALU,SLTU,,0,NOT HIT,
+FC_ALU_SLTU_sign_differs,ALU,SLTU,,0,NOT HIT,
+FC_ALU_SLL_shamt0,ALU,SLL,,0,NOT HIT,
+FC_ALU_SLL_shamt31,ALU,SLL,,0,NOT HIT,
+FC_ALU_SLL_shamt_other,ALU,SLL,,0,NOT HIT,
+FC_ALU_SRL_shamt0,ALU,SRL,,0,NOT HIT,
+FC_ALU_SRL_shamt31,ALU,SRL,,0,NOT HIT,
+FC_ALU_SRL_msb_set_shifted,ALU,SRL,,0,NOT HIT,
+FC_ALU_SRA_shamt0,ALU,SRA,,0,NOT HIT,
+FC_ALU_SRA_shamt31,ALU,SRA,,0,NOT HIT,
+FC_ALU_SRA_negative_shifted,ALU,SRA,,0,NOT HIT,
+FC_ALU_SRA_positive_shifted,ALU,SRA,,0,NOT HIT,
+FC_ALU_AND_zero_result,ALU,AND,,62,HIT,phase2_perf_alternate;phase2_perf_mod4
+FC_ALU_AND_all_ones_result,ALU,AND,,0,NOT HIT,
+FC_ALU_AND_equal_operands,ALU,AND,,2,HIT,phase2_perf_alternate;phase2_perf_mod4
+FC_ALU_OR_zero_result,ALU,OR,,0,NOT HIT,
+FC_ALU_OR_all_ones_result,ALU,OR,,0,NOT HIT,
+FC_ALU_OR_equal_operands,ALU,OR,,0,NOT HIT,
+FC_ALU_XOR_zero_result,ALU,XOR,,0,NOT HIT,
+FC_ALU_XOR_all_ones_result,ALU,XOR,,0,NOT HIT,
+FC_ALU_XOR_one_operand_zero,ALU,XOR,,0,NOT HIT,
+FC_ALU_AUIPC_pc_operand,ALU,AUIPC,,0,NOT HIT,
+FC_BR_01_beq,BR,,,156,HIT,phase2_branches;phase2_backward;phase2_branch_hazards;phase2_exceptions;phase2_perf_alternate;phase2_perf_mod4
+FC_BR_02_bne,BR,,,621,HIT,sample_branch;phase2_branches;phase2_backward;phase2_branch_hazards;phase2_exceptions;phase2_perf_loop;phase2_perf_nested;phase2_perf_call;phase2_perf_alternate;phase2_perf_mod4;phase3_spatial_locality;phase3_temporal_locality;phase3_conflict_thrash
+FC_BR_03_blt,BR,,,12,HIT,phase2_branches;phase2_backward;phase2_edges
+FC_BR_04_bge,BR,,,7,HIT,phase2_branches;phase2_backward;phase2_edges
+FC_BR_05_bltu,BR,,,12,HIT,phase2_branches;phase2_backward;phase2_edges
+FC_BR_06_bgeu,BR,,,7,HIT,phase2_branches;phase2_backward;phase2_edges
+FC_BR_07_beq_taken,BR,,,61,HIT,phase2_branches;phase2_backward;phase2_branch_hazards;phase2_exceptions;phase2_perf_alternate;phase2_perf_mod4
+FC_BR_08_beq_not_taken,BR,,,95,HIT,phase2_branches;phase2_backward;phase2_branch_hazards;phase2_perf_alternate;phase2_perf_mod4
+FC_BR_09_bne_taken,BR,,,570,HIT,sample_branch;phase2_branches;phase2_backward;phase2_branch_hazards;phase2_perf_loop;phase2_perf_nested;phase2_perf_call;phase2_perf_alternate;phase2_perf_mod4;phase3_spatial_locality;phase3_temporal_locality;phase3_conflict_thrash
+FC_BR_10_bne_not_taken,BR,,,51,HIT,sample_branch;phase2_branches;phase2_backward;phase2_branch_hazards;phase2_exceptions;phase2_perf_loop;phase2_perf_nested;phase2_perf_call;phase2_perf_alternate;phase2_perf_mod4;phase3_spatial_locality;phase3_temporal_locality;phase3_conflict_thrash
+FC_BR_11_blt_taken,BR,,,4,HIT,phase2_branches;phase2_backward;phase2_edges
+FC_BR_12_blt_not_taken,BR,,,8,HIT,phase2_branches;phase2_backward;phase2_edges
+FC_BR_13_bge_taken,BR,,,5,HIT,phase2_branches;phase2_backward;phase2_edges
+FC_BR_14_bge_not_taken,BR,,,2,HIT,phase2_branches;phase2_backward
+FC_BR_15_bltu_taken,BR,,,3,HIT,phase2_branches;phase2_backward
+FC_BR_16_bltu_not_taken,BR,,,9,HIT,phase2_branches;phase2_backward;phase2_edges
+FC_BR_17_bgeu_taken,BR,,,4,HIT,phase2_branches;phase2_backward;phase2_edges
+FC_BR_18_bgeu_not_taken,BR,,,3,HIT,phase2_branches;phase2_backward;phase2_edges
+FC_BR_19_equal_operands,BR,,,125,HIT,sample_branch;phase2_branches;phase2_backward;phase2_edges;phase2_branch_hazards;phase2_exceptions;phase2_perf_loop;phase2_perf_nested;phase2_perf_call;phase2_perf_alternate;phase2_perf_mod4;phase3_spatial_locality;phase3_temporal_locality;phase3_conflict_thrash
+FC_BR_20_signed_a_lt_b,BR,,,226,HIT,sample_branch;phase2_branches;phase2_backward;phase2_edges;phase3_spatial_locality;phase3_temporal_locality;phase3_conflict_thrash
+FC_BR_21_signed_a_gt_b,BR,,,464,HIT,phase2_branches;phase2_backward;phase2_edges;phase2_branch_hazards;phase2_perf_loop;phase2_perf_nested;phase2_perf_call;phase2_perf_alternate;phase2_perf_mod4
+FC_BR_22_unsigned_a_lt_b,BR,,,219,HIT,sample_branch;phase2_branches;phase2_backward;phase2_edges;phase3_spatial_locality;phase3_temporal_locality;phase3_conflict_thrash
+FC_BR_23_unsigned_a_gt_b,BR,,,471,HIT,phase2_branches;phase2_backward;phase2_edges;phase2_branch_hazards;phase2_perf_loop;phase2_perf_nested;phase2_perf_call;phase2_perf_alternate;phase2_perf_mod4
+FC_BR_24_signed_unsigned_differ,BR,,,19,HIT,phase2_branches;phase2_edges
+FC_BR_24a_differ_blt,BR,,,3,HIT,phase2_branches;phase2_edges
+FC_BR_24b_differ_bge,BR,,,3,HIT,phase2_branches;phase2_edges
+FC_BR_24c_differ_bltu,BR,,,8,HIT,phase2_branches;phase2_edges
+FC_BR_24d_differ_bgeu,BR,,,3,HIT,phase2_branches;phase2_edges
+FC_BR_19a_equal_beq,BR,,,61,HIT,phase2_branches;phase2_backward;phase2_branch_hazards;phase2_exceptions;phase2_perf_alternate;phase2_perf_mod4
+FC_BR_19b_equal_bne,BR,,,51,HIT,sample_branch;phase2_branches;phase2_backward;phase2_branch_hazards;phase2_exceptions;phase2_perf_loop;phase2_perf_nested;phase2_perf_call;phase2_perf_alternate;phase2_perf_mod4;phase3_spatial_locality;phase3_temporal_locality;phase3_conflict_thrash
+FC_BR_19c_equal_blt,BR,,,7,HIT,phase2_backward;phase2_edges
+FC_BR_19d_equal_bge,BR,,,2,HIT,phase2_backward;phase2_edges
+FC_BR_19e_equal_bltu,BR,,,2,HIT,phase2_backward;phase2_edges
+FC_BR_19f_equal_bgeu,BR,,,2,HIT,phase2_backward;phase2_edges
+FC_BR_25_small_positive_offset,BR,,,191,HIT,phase2_branches;phase2_edges;phase2_branch_hazards;phase2_exceptions;phase2_perf_alternate;phase2_perf_mod4
+FC_BR_26_small_negative_offset,BR,,,624,HIT,sample_branch;phase2_backward;phase2_perf_loop;phase2_perf_nested;phase2_perf_call;phase2_perf_alternate;phase2_perf_mod4;phase3_spatial_locality;phase3_temporal_locality;phase3_conflict_thrash
+FC_BR_27_max_positive_offset,BR,,,0,NOT HIT,
+FC_BR_28_min_negative_offset,BR,,,0,NOT HIT,
+FC_BR_29_forward,BR,,,191,HIT,phase2_branches;phase2_edges;phase2_branch_hazards;phase2_exceptions;phase2_perf_alternate;phase2_perf_mod4
+FC_BR_30_backward,BR,,,624,HIT,sample_branch;phase2_backward;phase2_perf_loop;phase2_perf_nested;phase2_perf_call;phase2_perf_alternate;phase2_perf_mod4;phase3_spatial_locality;phase3_temporal_locality;phase3_conflict_thrash
+FC_BR_31_taken_redirects,BR,,,89,HIT,sample_branch;phase2_branches;phase2_backward;phase2_edges;phase2_branch_hazards;phase2_exceptions;phase2_perf_loop;phase2_perf_nested;phase2_perf_call;phase2_perf_alternate;phase2_perf_mod4;phase3_spatial_locality;phase3_temporal_locality;phase3_conflict_thrash
+FC_BR_32_not_taken_no_redirect,BR,,,88,HIT,phase2_branches;phase2_edges;phase2_branch_hazards;phase2_exceptions;phase2_perf_mod4
+FC_BR_33_taken_target_aligned,BR,,,646,HIT,sample_branch;phase2_branches;phase2_backward;phase2_edges;phase2_branch_hazards;phase2_perf_loop;phase2_perf_nested;phase2_perf_call;phase2_perf_alternate;phase2_perf_mod4;phase3_spatial_locality;phase3_temporal_locality;phase3_conflict_thrash
+FC_BR_34_taken_target_misaligned,BR,,,1,HIT,phase2_exceptions
+FC_BR_35_misaligned_target_to_trap_vector,BR,,,1,HIT,phase2_exceptions
+FC_BR_36_ifid_flushed_after_redirect,BR,,,89,HIT,sample_branch;phase2_branches;phase2_backward;phase2_edges;phase2_branch_hazards;phase2_exceptions;phase2_perf_loop;phase2_perf_nested;phase2_perf_call;phase2_perf_alternate;phase2_perf_mod4;phase3_spatial_locality;phase3_temporal_locality;phase3_conflict_thrash
+FC_BR_36b_idex_flushed_after_redirect,BR,,,89,HIT,sample_branch;phase2_branches;phase2_backward;phase2_edges;phase2_branch_hazards;phase2_exceptions;phase2_perf_loop;phase2_perf_nested;phase2_perf_call;phase2_perf_alternate;phase2_perf_mod4;phase3_spatial_locality;phase3_temporal_locality;phase3_conflict_thrash
+FC_BR_DIAG_not_taken_misaligned_target,BR,,,1,HIT,phase2_exceptions
+FC_MEM_01,MEM,Group A: Instructions,LB,19,HIT,phase2_exceptions;phase3_subword_cache
+FC_MEM_02,MEM,Group A: Instructions,LH,12,HIT,phase2_exceptions;phase3_subword_cache
+FC_MEM_03,MEM,Group A: Instructions,LW,348,HIT,phase0_basic;sample_hazards;phase1_load_use;phase2_branch_hazards;phase2_exceptions;phase3_spatial_locality;phase3_temporal_locality;phase3_conflict_thrash;phase3_subword_cache
+FC_MEM_04,MEM,Group A: Instructions,LBU,6,HIT,phase3_subword_cache
+FC_MEM_05,MEM,Group A: Instructions,LHU,1,HIT,phase3_subword_cache
+FC_MEM_06,MEM,Group A: Instructions,SB,3,HIT,phase2_exceptions;phase3_subword_cache
+FC_MEM_07,MEM,Group A: Instructions,SH,2,HIT,phase2_exceptions;phase3_subword_cache
+FC_MEM_08,MEM,Group A: Instructions,SW,234,HIT,phase0_basic;sample_hazards;phase1_exmem_forward;phase1_load_use;sample_branch;phase2_branch_hazards;phase2_exceptions;phase2_perf_loop;phase2_perf_nested;phase2_perf_call;phase2_perf_alternate;phase2_perf_mod4;phase3_spatial_locality;phase3_temporal_locality;phase3_conflict_thrash;phase3_subword_cache
+FC_MEM_09,MEM,Group B: Size & Signedness,Byte access,28,HIT,phase2_exceptions;phase3_subword_cache
+FC_MEM_10,MEM,Group B: Size & Signedness,Halfword access,15,HIT,phase2_exceptions;phase3_subword_cache
+FC_MEM_11,MEM,Group B: Size & Signedness,Word access,582,HIT,phase0_basic;sample_hazards;phase1_exmem_forward;phase1_load_use;sample_branch;phase2_branch_hazards;phase2_exceptions;phase2_perf_loop;phase2_perf_nested;phase2_perf_call;phase2_perf_alternate;phase2_perf_mod4;phase3_spatial_locality;phase3_temporal_locality;phase3_conflict_thrash;phase3_subword_cache
+FC_MEM_12,MEM,Group B: Size & Signedness,Signed byte load,19,HIT,phase2_exceptions;phase3_subword_cache
+FC_MEM_13,MEM,Group B: Size & Signedness,Unsigned byte load,6,HIT,phase3_subword_cache
+FC_MEM_14,MEM,Group B: Size & Signedness,Signed half load,12,HIT,phase2_exceptions;phase3_subword_cache
+FC_MEM_15,MEM,Group B: Size & Signedness,Unsigned half load,1,HIT,phase3_subword_cache
+FC_MEM_16,MEM,Group C: Alignment,Aligned byte,28,HIT,phase2_exceptions;phase3_subword_cache
+FC_MEM_17,MEM,Group C: Alignment,Aligned halfword,15,HIT,phase2_exceptions;phase3_subword_cache
+FC_MEM_18,MEM,Group C: Alignment,Aligned word,582,HIT,phase0_basic;sample_hazards;phase1_exmem_forward;phase1_load_use;sample_branch;phase2_branch_hazards;phase2_exceptions;phase2_perf_loop;phase2_perf_nested;phase2_perf_call;phase2_perf_alternate;phase2_perf_mod4;phase3_spatial_locality;phase3_temporal_locality;phase3_conflict_thrash;phase3_subword_cache
+FC_MEM_19,MEM,Group C: Alignment,Misaligned halfword,2,HIT,phase2_exceptions
+FC_MEM_20,MEM,Group C: Alignment,Misaligned word,6,HIT,phase2_exceptions
+FC_MEM_21,MEM,Group D: Load Data Scenarios,LB MSB=1,2,HIT,phase3_subword_cache
+FC_MEM_22,MEM,Group D: Load Data Scenarios,LB MSB=0,17,HIT,phase2_exceptions;phase3_subword_cache
+FC_MEM_23,MEM,Group D: Load Data Scenarios,LBU,1,HIT,phase3_subword_cache
+FC_MEM_24,MEM,Group D: Load Data Scenarios,LH MSB=1,1,HIT,phase3_subword_cache
+FC_MEM_25,MEM,Group D: Load Data Scenarios,LH MSB=0,1,HIT,phase2_exceptions
+FC_MEM_26,MEM,Group D: Load Data Scenarios,LHU,6,HIT,phase3_subword_cache
+FC_MEM_27,MEM,Group D: Load Data Scenarios,Load zero,9,HIT,phase2_branch_hazards;phase2_exceptions
+FC_MEM_28,MEM,Group D: Load Data Scenarios,Load all ones,2,HIT,phase3_subword_cache
+FC_MEM_29,MEM,Group E: Pipeline & Exceptions,Valid load in MEM,411,HIT,phase0_basic;sample_hazards;phase1_load_use;phase2_branch_hazards;phase2_exceptions;phase3_spatial_locality;phase3_temporal_locality;phase3_conflict_thrash;phase3_subword_cache
+FC_MEM_30,MEM,Group E: Pipeline & Exceptions,Store retired in WB,269,HIT,phase0_basic;sample_hazards;phase1_exmem_forward;phase1_load_use;sample_branch;phase2_branch_hazards;phase2_exceptions;phase2_perf_loop;phase2_perf_nested;phase2_perf_call;phase2_perf_alternate;phase2_perf_mod4;phase3_spatial_locality;phase3_temporal_locality;phase3_conflict_thrash;phase3_subword_cache
+FC_MEM_31,MEM,Group E: Pipeline & Exceptions,Load rd != x0,386,HIT,phase0_basic;sample_hazards;phase1_load_use;phase2_branch_hazards;phase2_exceptions;phase3_spatial_locality;phase3_temporal_locality;phase3_conflict_thrash;phase3_subword_cache
+FC_MEM_32,MEM,Group E: Pipeline & Exceptions,Load to x0,0,NOT HIT,
+FC_MEM_33,MEM,Group E: Pipeline & Exceptions,Back-to-back mem ops,221,HIT,phase0_basic;sample_hazards;phase1_load_use;phase2_branch_hazards;phase2_exceptions;phase3_conflict_thrash;phase3_subword_cache
+FC_MEM_34,MEM,Group E: Pipeline & Exceptions,Misaligned load,4,HIT,phase2_exceptions
+FC_MEM_35,MEM,Group E: Pipeline & Exceptions,Misaligned store,4,HIT,phase2_exceptions
+FC_MEM_36,MEM,Group E: Pipeline & Exceptions,Misaligned -> trap,8,HIT,phase2_exceptions
+FC_MEM_37,MEM,Group E: Pipeline & Exceptions,Store zero,0,NOT HIT,
+FC_MEM_38,MEM,Group E: Pipeline & Exceptions,Store all ones,0,NOT HIT,
+FC_MEM_39,MEM,Group F: Memory Interactions,Store->load same adr,53,HIT,phase0_basic;sample_hazards;phase1_load_use;phase2_branch_hazards;phase2_exceptions;phase3_subword_cache
+FC_MEM_40,MEM,Group F: Memory Interactions,Load->store adjacent,1,HIT,phase2_exceptions
+FC_MEM_41,MEM,Group F: Memory Interactions,Access at addr 0,44,HIT,phase0_basic;sample_hazards;phase1_exmem_forward;phase1_load_use;phase2_branch_hazards;phase2_exceptions;phase2_perf_loop;phase2_perf_nested;phase2_perf_call;phase2_perf_alternate;phase2_perf_mod4
+FC_MEM_42,MEM,Group F: Memory Interactions,Last dmem word,0,NOT HIT,
+FC_MEM_43,MEM,Group F: Memory Interactions,Beyond dmem size,0,NOT HIT,

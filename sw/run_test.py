@@ -74,6 +74,8 @@ def main():
         f"+MAX_CYCLES={args.max_cycles}"
     ]
 
+    sim_cmd.append(f"+COVFILE=cov_{os.path.basename(hex_path)[:-4]}.dat")
+    
     if args.expected_stalls is not None:
         sim_cmd.append(f"+EXPECTED_STALLS={args.expected_stalls}")
     if args.expected_mispredicts is not None:

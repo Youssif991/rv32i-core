@@ -164,15 +164,141 @@
 
 ---
 
-## 4. Bonus: Assertions & Functional Coverage (Optional)
-
-*(Complete this section if your group attempted the Bonus track.)*
+## 4. Bonus: Assertions & Functional Coverage
 
 ### 4.1 Pipeline Invariants & Assertions
-List the Verilator-compatible assertions (`assert(...)` / clocked checks) added (e.g., no instruction retires twice, no forwarding from squashed instructions, PC redirect within $N$ cycles on exception).
+
+We wrote SystemVerilog concurrent assertions (`assert property (... |-> ...)`) in five checker modules, about 120 assertions in total. Each module is attached to `core_top` with `bind`, so **no RTL file was edited**. Every assertion runs under Verilator 5 with `--assert`.
+
+**Method**
+
+* **Independent recomputation.** Each checker rebuilds the expected value from raw signals rather than reusing the DUT's own expressions. Examples: the forwarding match logic, the branch conditions, an RV32I ALU model (`alu_model`), and a byte-array shadow of data memory (`MEM_08`).
+* **Reset masking.** The DUT uses an asynchronous reset. Each checker has an `out_of_reset` flop with the same reset style, used in `disable iff`, so `rst_n` is never read synchronously.
+* **Verilator compatibility.** "One cycle ago" uses registered copies (`*_q1`) and bounded delays use counters, so no `$past` or `##[1:N]` is needed.
+* **Vacuity detection.** Every assertion macro also creates a `cover property` on its antecedent (`<NAME>_vac`). An assertion that never triggers is therefore visible in the coverage report.
+* **Failure reporting.** A violation calls `$fatal` with a message naming the assertion.
+
+**Group 1: Pipeline validity and squash (`pipeline_sva.sv`)**
+
+| ID | What it checks |
+| :--- | :--- |
+| PIPE_01–05 | Invalid IF/ID, ID/EX, EX/MEM and MEM/WB slots are inert: they cannot write memory or the register file, and their control bundle is zero. A hazard bubble makes ID/EX invalid and zero in the next cycle. |
+| PIPE_06a–c | Reset clears all valid bits, control bundles, the PC, the IF/ID NOP, the write enables and the redirect. |
+| PIPE_07, 08 | An invalid ID/EX slot has zero register addresses and cannot jump, mispredict, trap or redirect. |
+| PIPE_09 | Every stage register and the PC hold during a global cache stall. |
+| SQ_01, SQ_02 | A redirect squashes IF/ID and ID/EX. An exception stops the faulting instruction before EX/MEM. |
+| CONS_01–03 | No instruction is duplicated or dropped between IF, ID/EX and EX/MEM. |
+| X0_01–03 | `x0` always reads zero, including when written in the same cycle. |
+
+**Group 2: Data forwarding (`forwarding_sva.sv`)**
+
+| ID | What it checks |
+| :--- | :--- |
+| FWD_01–06 | EX/MEM and MEM/WB forwarding to operands A and B, with EX/MEM priority over MEM/WB. |
+| FWD_07–09 | No forwarding from or to `x0`, with no dependency, or for an invalid ID/EX slot. |
+| FWD_10, 11 | The operand value after the `ex_stage` mux equals the expected source, not just the select signal. |
+| FWD_12, 13 | Select `2'b11` is never used. Load data is never forwarded from EX/MEM, so a missed load-use stall is caught. |
+| FWD_14a–d | Forwarding never comes from a squashed or non-writing slot. |
+| FWD_15–17 | The EX/MEM forward value is correct (PC+4 for jumps). Store data is the forwarded `rs2`. The WB-to-ID bypass covers the three-apart dependency. |
+| FWD_18 | The ALU result matches an independent RV32I ALU model. |
+
+**Group 3: Hazard detection (`hazard_sva.sv`)**
+
+| ID | What it checks |
+| :--- | :--- |
+| A04a–d | A load-use hazard asserts `stall_if`, `stall_id` and `bubble_ex`, and no stall occurs without a hazard. |
+| A05, A06 | A load-use stall lasts one advancing cycle. The three outputs always agree. |
+| A07h | `pipe_stall` equals `icache_stall \|\| dcache_stall`. |
+| A08 | During a load-use stall IF/ID holds and the load advances cleanly. |
+| A09 | When a redirect, a bubble and a cache stall release collide, the redirect wins. |
+
+**Group 4: Control flow, exceptions and predictor (`control_sva.sv`)**
+
+| ID | What it checks |
+| :--- | :--- |
+| A07a–g | BEQ, BNE, BLT, BGE, BLTU and BGEU each compute the correct condition. Non-control instructions never signal a jump. |
+| A08–A10 | Branch and JAL targets equal PC + immediate. The JALR target is $(rs1 + imm)\ \&\ \sim 1$ and bit 0 is cleared. |
+| A11a–c | A redirect overrides a load-use stall and updates the PC. The PC holds on a stall. |
+| A12a–c, EXC_01–03 | The fetch PC is word-aligned. An exception or misaligned target redirects to the trap vector `0x40` in the same cycle ($N=0$). The PC is the trap vector one cycle later ($N=1$). A cache stall delays a trap by at most `MAX_MISS` cycles. |
+| A13, A14 | Mispredict recovery goes to the true next PC. A correct prediction never redirects, and a wrong direction or wrong target always does. |
+| A15–A17 | ECALL and illegal instructions always raise `exception_ex`, with no spurious exceptions. An exception never enters EX/MEM. A not-taken branch with a misaligned target does not trap. |
+| A18, A19 | A redirect flushes IF/ID and ID/EX. The sequential PC advances by 4. |
+| BP_01–06 | The 2-bit BHT next state is correct, including saturation at `00` and `11` and allocation to `10`. The counter moves by at most 1 on a BTB hit. Training happens only for valid, non-trapping control instructions. A predicted target is word-aligned. |
+
+**Group 5: Memory and writeback (`memory_sva.sv`)**
+
+| ID | What it checks |
+| :--- | :--- |
+| MEM_01, 02 | The writeback mux selects the right source (ALU, load data or PC+4). The register-file write enable is `valid && reg_write && !pipe_stall`. |
+| MEM_03, 09 | Data memory is written only by a valid store in MEM. No instruction is both a load and a store. |
+| MEM_04, 05 | A misaligned access traps in EX and never reaches MEM. Every access that reaches MEM is naturally aligned. |
+| MEM_06 | Every access in MEM is inside the 16 KB data memory (a known design limitation, see below). |
+| MEM_07, 08 | Loads are correctly sign or zero extended, and load data matches the shadow-memory model. |
+| MEM_10, 11 | MEM/WB is a fresh copy of EX/MEM, so nothing retires twice, and nothing retires during a stall. |
+| MEM_12–15 | I-cache fetch matches the backing memory. Cache stalls are bounded by `MAX_MISS`. Each store produces exactly one write-through, and the backing word matches the shadow. A D-cache stall occurs only for a memory operation, and the two stalls are mutually exclusive. |
+
+**Mapping to the required invariants**
+
+| Required invariant | Assertions |
+| :--- | :--- |
+| No instruction retires twice | MEM_10, MEM_11, CONS_01–03 |
+| No forwarding from squashed instructions | FWD_09, FWD_14a–d, SQ_01, SQ_02 |
+| PC redirect within $N$ cycles on exception | A12c, EXC_01 ($N=0$), EXC_02 ($N=1$), EXC_03 (bounded by `MAX_MISS`) |
+
+**Results**
+
+* Regression: all `<N>` test programs (Phase 0–3) ran with all assertions enabled, and `<none / list>` fired.
+* Mutation evidence: to confirm the assertions can fail, we injected one fault per group and checked that the matching assertion fired.
+
+| Mutation (RTL change) | Assertion that fired |
+| :--- | :--- |
+| `<e.g. swap EX/MEM and MEM/WB priority in hazard_unit.sv>` | `<FWD_05>` |
+| `<e.g. remove the load-use stall>` | `<A04a>` |
+| `<e.g. do not flush IF/ID on redirect>` | `<A18 / SQ_01>` |
+| `<e.g. break LB sign extension in dmem.sv>` | `<MEM_07b>` |
+| `<e.g. break pipeline reset clear>` | `<PIPE_06a>` |
+
+**Design findings from the assertions**
+
+* A misaligned jump or branch target still writes the link register. The golden model behaves the same way, so the trace diff cannot detect it.
+* The load-use hazard compares raw `rs1`/`rs2` instruction bits, so it stalls spuriously on instructions that do not read `rs2` (such as `addi`). The functional-coverage diagnostics `FC_HZD_16a/b` count these.
+* The `WB_PC4` forwarding path from EX/MEM is unreachable in practice.
+* `dmem` silently wraps addresses above 16 KB. `MEM_06` and `FC_MEM_43` flag this, and we treat it as a design limitation rather than a failure.
+* There are no CSRs, so tests cannot check trap cause or EPC.
 
 ### 4.2 Functional Coverage Results
-Report the coverage points exercised (hazard types, exception causes, branch outcomes, cache/TLB hits and misses) using Verilator `--coverage` or custom cover counters.
+
+Functional coverage is written as `cover property` statements plus hit counters, in separate files bound to `core_top` with `bind`. Each point is sampled only when the relevant pipeline slot is valid and the design is out of reset. A `final` block prints every counter and marks any unhit bin with `<-- NOT HIT`, so the result does not depend on the simulator's coverage database.
+
+| File | Area | Bins |
+| :--- | :--- | :--- |
+| `functional_coverage.sv` | Forwarding: EX/MEM and MEM/WB to A and B, priority, no-dependency, `x0` sources (including a producer targeting `x0` in flight), and both operands forwarded in the same cycle (split by source) | 20 |
+| `hazard_coverage.sv` | Hazards: `rs1`-only, `rs2`-only and both dependencies, stall/bubble response, boundaries where the hazard must not fire (load to `x0`, invalid slots, ALU dependency), recovery after a stall, and crosses of dependency source against response and recovery | 27 |
+| `branch_coverage.sv` | Branches: each of the six types taken and not taken, operand relations (equal, signed against unsigned disagreement), offset extremes and direction, target alignment, redirect to the trap vector, and flush after a redirect | 48 |
+| `memory_coverage.sv` | Memory: all eight load/store instructions, access size and signedness, alignment (including misaligned traps), load-data scenarios, back-to-back and store-to-load accesses, address 0, last DMEM word, and beyond-DMEM | 43 (`FC_MEM_01`–`43`) |
+| `instruction_coverage.sv` | RV32I instruction set: instruction categories, each instruction, `rd`/`rs1`/`rs2` register usage, immediate classes, shift amounts, and ALU operation against operand-B source crosses, plus ALU edge cases (overflow, carry, borrow, shift extremes) | `<N>` |
+
+**Results** *(copy from the final-run log)*
+
+| Area | Bins hit / total | Not hit (with reason) |
+| :--- | :---: | :--- |
+| Forwarding | `<>/20` | `<>` |
+| Hazards | `<>/27` | `<>` |
+| Branches | `<>/48` | `<>` |
+| Memory | `<>/43` | `<>` |
+| Instructions | `<>/<>` | `<>` |
+
+Some bins are expected to stay empty because the situation cannot occur in this design. `FC_HZD_10b` (an invalid ID/EX slot whose `rd` matches) and `FC_HZD_11b` (a load in EX while IF/ID is invalid) are unreachable because bubbles zero `rd` and a flush invalidates IF/ID and ID/EX together. `ALU_COPY_B`, and SUB with an immediate, are skipped in the ALU cross because they do not occur structurally. `FC_MEM_43` is hit only by a test that accesses memory beyond 16 KB.
+
+Each unhit bin was closed with a directed test or explained as unreachable. `<list the vp_*.s tests added to close gaps>`
 
 ### 4.3 Explicit AI Usage (Bonus)
-* **Tool(s) Used / Prompts / Verification & Corrections:**
+
+* **Tool(s) Used:** `<Claude>`
+* **Prompts / Questions Asked:** `<e.g. proposing a verification plan with assertion groups for pipeline validity, forwarding, hazards, control flow and memory; writing the SVA and coverage modules in a Verilator-compatible style; debugging Verilator errors; listing design weaknesses worth testing>`
+* **AI Output Summary:** The AI drafted the verification plan, the five assertion modules, the five coverage modules, and a list of design issues.
+* **Verification & Corrections:**
+  * We compiled every file with Verilator and fixed the errors the AI's first drafts caused: a comment line starting with the word "verilator" was parsed as a pragma, a missing end-of-file newline raised `EOFNEWLINE`, and reading `rst_n` synchronously in `disable iff` raised `SYNCASYNCNET`. The fix was the `out_of_reset` flop.
+  * We checked that no assertion fires on the whole regression, and we injected the mutations in Section 4.1 to show that the assertions detect real faults.
+  * We checked the claimed design issues against the RTL and the golden model before listing them as findings. `<state which ones you confirmed, and any AI claim you rejected>`
+  * `<add anything else you corrected or rejected>`

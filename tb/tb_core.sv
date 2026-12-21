@@ -44,6 +44,13 @@ module tb_core;
   int     icache_stall_cycles = 0;
   int     dcache_stall_cycles = 0;
 
+
+   string cov_file;
+  task automatic dump_coverage();
+    if (!$value$plusargs("COVFILE=%s", cov_file)) cov_file = "coverage.dat";
+    $c("VerilatedCov::write(", cov_file, ".c_str());");
+  endtask
+
   initial begin
     if (!$value$plusargs("PROGRAM=%s", program_hex))
       program_hex = "tb/programs/sample_hazards.hex";
@@ -73,8 +80,10 @@ module tb_core;
 
     $fclose(trace_fd);
     $display("tb_core: reached MAX_CYCLES (%0d) on %s", max_cycles, program_hex);
+    dump_coverage(); 
     $finish;
   end
+
 
   logic [31:0] retire_pc;
   assign retire_pc = dut.memwb_pc4_q - 32'd4;

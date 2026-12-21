@@ -33,7 +33,12 @@
     else $fatal(1, MSG); \
   NAME``_vac: cover property (@(posedge clk) disable iff (!out_of_reset) (ANTECEDENT));
 
-module pipeline_sva import rv32i_pkg::*; (
+module pipeline_sva import rv32i_pkg::*; #(
+    parameter int W_IFID  = 1+32+32+1+32,
+    parameter int W_IDEX  = 1+4*32+15+$bits(ctrl_t)+1+32,
+    parameter int W_EXMEM = 1+$bits(ctrl_t)+3*32+5,
+    parameter int W_MEMWB = 1+$bits(ctrl_t)+6*32+5
+) (
     input logic  clk,
     input logic  rst_n,
 
@@ -42,7 +47,8 @@ module pipeline_sva import rv32i_pkg::*; (
     input logic  idex_valid,
     input logic  exmem_valid,
     input logic  memwb_valid,
-
+    input logic  redirect_ex,
+    input logic  exception_ex,
     // Control bundles
     input ctrl_t idex_ctrl,
     input ctrl_t exmem_ctrl,
@@ -53,7 +59,24 @@ module pipeline_sva import rv32i_pkg::*; (
 
     // Actual write-enables at the storage elements
     input logic  dmem_we,   // data memory write enable
-    input logic  rf_we      // register file write enable
+    input logic  rf_we  ,    // register file write enable
+    input logic [31:0] if_pc,
+    input logic [31:0] ifid_instr,
+    input logic [31:0] ifid_pc,
+    input logic [31:0] idex_pc,
+    input logic [31:0] exmem_pc4,
+    input logic [4:0]  idex_rs1_addr, idex_rs2_addr, idex_rd_addr,
+    input logic        stall_id,
+    input logic        jump_taken_ex, mispredict_ex, target_misaligned_ex,
+    input logic [W_IFID-1:0]  ifid_pack,
+    input logic [W_IDEX-1:0]  idex_pack,
+    input logic [W_EXMEM-1:0] exmem_pack,
+    input logic [W_MEMWB-1:0] memwb_pack,
+    // regfile (x0 checks)
+    input logic [4:0]  rf_rs1_addr, rf_rs2_addr, rf_rd_addr,
+    input logic [31:0] rf_rs1_data, rf_rs2_data,
+    // Global memory stall (icache_stall || dcache_stall)
+    input logic  pipe_stall   
 );
 
   // ---------------- one-cycle-ago copies ----------------
@@ -61,17 +84,51 @@ module pipeline_sva import rv32i_pkg::*; (
   // out_of_reset is 0 while rst_n is low and becomes 1 at the first
   // clock edge that the DUT registers see with rst_n high, so it
   // changes on exactly the same edge as the DUT pipeline registers.
+
   logic ifid_valid_q1, bubble_q1, out_of_reset;
+  logic stall_q1;
+  logic reset_sampled_q1;                                 
+  logic redirect_adv_q1, exc_adv_q1;
+  logic [W_IFID-1:0]  ifid_pack_q1;   logic [W_IDEX-1:0]  idex_pack_q1;
+  logic [W_EXMEM-1:0] exmem_pack_q1;  logic [W_MEMWB-1:0] memwb_pack_q1;
+  logic [31:0] if_pc_q1, ifid_pc_q1, idex_pc_q1;
+  logic idex_valid_q1, exc_q1, adv_q1, ifid_load_q1, idex_load_q1;
 
   always_ff @(posedge clk or negedge rst_n) begin
     if (!rst_n) begin
-      ifid_valid_q1 <= 1'b0;
-      bubble_q1     <= 1'b0;
-      out_of_reset  <= 1'b0;
+        ifid_valid_q1 <= 1'b0;
+        bubble_q1     <= 1'b0;
+        stall_q1      <= 1'b0;
+        out_of_reset  <= 1'b0;
+        redirect_adv_q1 <= 1'b0;
+        exc_adv_q1 <= 1'b0;
+        if_pc_q1 <= 32'd0; 
+        ifid_pc_q1 <= 32'd0; 
+        idex_pc_q1 <= 32'd0;
+        ifid_pack_q1 <= '0; 
+        idex_pack_q1 <= '0;
+        exmem_pack_q1 <= '0;
+        memwb_pack_q1 <= '0;
+        adv_q1 <= 1'b0;
+        ifid_load_q1 <= 1'b0;
+        idex_load_q1 <= 1'b0;
+        reset_sampled_q1 <= 1'b0;
+
     end else begin
-      ifid_valid_q1 <= ifid_valid;
-      bubble_q1     <= bubble_ex;
-      out_of_reset  <= 1'b1;
+        ifid_valid_q1 <= ifid_valid;
+        bubble_q1     <= bubble_ex && !pipe_stall;   // only arm if the pipeline advances
+        stall_q1      <= pipe_stall;
+        out_of_reset  <= 1'b1;
+        reset_sampled_q1 <= 1'b1;
+        redirect_adv_q1 <= redirect_ex  && !pipe_stall;
+        exc_adv_q1      <= exception_ex && !pipe_stall;
+        ifid_pack_q1 <= ifid_pack;  idex_pack_q1 <= idex_pack;
+        exmem_pack_q1 <= exmem_pack; memwb_pack_q1 <= memwb_pack;
+        if_pc_q1 <= if_pc; ifid_pc_q1 <= ifid_pc; idex_pc_q1 <= idex_pc;
+        idex_valid_q1 <= idex_valid;  exc_q1 <= exception_ex;
+        adv_q1       <= !pipe_stall;
+        ifid_load_q1 <= !pipe_stall && !redirect_ex && !stall_id;
+        idex_load_q1 <= !pipe_stall && !redirect_ex && !bubble_ex;
     end
   end
 
@@ -81,10 +138,9 @@ module pipeline_sva import rv32i_pkg::*; (
   // (The decoder happily decodes the NOP sitting in a flushed IF/ID;
   // the valid-gated mux in core_top is what keeps it inert.)
   `PIPE_ASSERT(PIPE_01_invalid_ifid_no_idex_ctrl,
-      !ifid_valid_q1,
+      !ifid_valid_q1 && !stall_q1,
       !idex_valid && (idex_ctrl == '0),
       "PIPE_01: invalid IF/ID slot produced a valid or active ID/EX entry")
-
   // ================= PIPE_02 =================
   `PIPE_ASSERT(PIPE_02_invalid_idex_ctrl_zero,
       !idex_valid,
@@ -121,6 +177,21 @@ module pipeline_sva import rv32i_pkg::*; (
       !idex_valid && (idex_ctrl == '0),
       "PIPE_05: bubble_ex did not turn ID/EX into an invalid, inert slot")
 
+
+    // ================= SQ_01 / SQ_02 =================
+    // A redirect (mispredict / trap) in cycle t kills the wrong-path
+    // instructions in IF/ID and ID/EX by t+1.
+  `PIPE_ASSERT(SQ_01_redirect_squashes_younger,
+      redirect_adv_q1,
+      !ifid_valid && !idex_valid && (idex_ctrl == '0),
+      "SQ_01: redirect did not squash IF/ID and ID/EX")
+
+  // The faulting instruction itself must not advance into MEM/WB.
+  `PIPE_ASSERT(SQ_02_exception_squashes_faulting_instr,
+      exc_adv_q1,
+      !exmem_valid && (exmem_ctrl == '0),
+      "SQ_02: faulting instruction advanced into EX/MEM")
+
   // ================= PIPE_06 =================
   // The DUT reset is asynchronous, so the pipeline registers clear as
   // soon as rst_n falls and no clock edge is needed. While out_of_reset
@@ -138,6 +209,66 @@ module pipeline_sva import rv32i_pkg::*; (
     else $fatal(1, "PIPE_06b: a control bundle is non-zero during reset");
 
   PIPE_06_vac: cover property (@(posedge clk) !out_of_reset);
+  // ---- reset completeness (extends PIPE_06) ----
+  PIPE_06c_reset_state: assert property (@(posedge clk)
+      (!out_of_reset && reset_sampled_q1) |->
+        (if_pc == 32'd0 &&
+         ifid_instr == 32'h0000_0013 &&
+         !dmem_we &&
+         !rf_we &&
+         !redirect_ex))
+    else $fatal(1, "PIPE_06c: reset state incomplete (pc/NOP/we/redirect)");
+
+  PIPE_06c_vac: cover property (@(posedge clk)
+      !out_of_reset && reset_sampled_q1);
+
+  // ---- invalid ID/EX: inert addresses, cannot redirect or trap ----
+  `PIPE_ASSERT(PIPE_07_invalid_idex_addrs_zero, !idex_valid,
+      idex_rs1_addr == 5'd0 && idex_rs2_addr == 5'd0 && idex_rd_addr == 5'd0,
+      "PIPE_07: invalid ID/EX has non-zero register addresses")
+  `PIPE_ASSERT(PIPE_08_invalid_idex_no_redirect_or_trap, !idex_valid,
+      !jump_taken_ex && !mispredict_ex && !exception_ex &&
+      !target_misaligned_ex && !redirect_ex,
+      "PIPE_08: invalid ID/EX produced a jump, mispredict, trap or redirect")
+
+  // ---- full freeze: every stage register holds on a global stall ----
+  `PIPE_ASSERT(PIPE_09_freeze_on_stall, stall_q1,
+      ifid_pack == ifid_pack_q1 && idex_pack == idex_pack_q1 &&
+      exmem_pack == exmem_pack_q1 && memwb_pack == memwb_pack_q1 &&
+      if_pc == if_pc_q1,
+      "PIPE_09: a pipeline register changed during a global stall")
+
+  // ---- stage-to-stage conservation (no dup / no drop) ----
+  `PIPE_ASSERT(CONS_01_ifid_gets_fetch_pc, ifid_load_q1,
+      ifid_valid && ifid_pc == if_pc_q1,
+      "CONS_01: IF/ID did not load the previous fetch PC")
+  `PIPE_ASSERT(CONS_02_idex_copies_ifid, idex_load_q1,
+      (idex_valid == ifid_valid_q1) && (!idex_valid || idex_pc == ifid_pc_q1),
+      "CONS_02: ID/EX is not a copy of IF/ID")
+  `PIPE_ASSERT(CONS_03_exmem_copies_idex, adv_q1,
+      (exmem_valid == (idex_valid_q1 && !exc_q1)) &&
+      (!exmem_valid || exmem_pc4 == idex_pc_q1 + 32'd4),
+      "CONS_03: EX/MEM is not the squash-filtered copy of ID/EX")
+  // MEM/WB conservation is MEM_10 (memory_sva). wb_rd_we gating is MEM_02a/b.
+
+  // ---- x0 hardwired zero (incl. same-cycle write to rd==0) ----
+  `PIPE_ASSERT(X0_01_rs1_x0, rf_rs1_addr == 5'd0, rf_rs1_data == 32'd0,
+      "X0_01: reading x0 via rs1 returned non-zero")
+  `PIPE_ASSERT(X0_02_rs2_x0, rf_rs2_addr == 5'd0, rf_rs2_data == 32'd0,
+      "X0_02: reading x0 via rs2 returned non-zero")
+  `PIPE_ASSERT(X0_03_write_x0_then_read, rf_we && rf_rd_addr == 5'd0 &&
+      (rf_rs1_addr == 5'd0 || rf_rs2_addr == 5'd0),
+      (rf_rs1_addr != 5'd0 || rf_rs1_data == 32'd0) &&
+      (rf_rs2_addr != 5'd0 || rf_rs2_data == 32'd0),
+      "X0_03: write to x0 leaked into a same-cycle x0 read")
+
+`ifndef VERILATOR
+  // 4-state guard (non-Verilator simulators only)
+  `PIPE_ASSERT(X_01_no_unknowns, 1'b1,
+      !$isunknown({ifid_valid, idex_valid, exmem_valid, memwb_valid,
+                   bubble_ex, redirect_ex, rf_we, dmem_we, if_pc}),
+      "X_01: X/Z on a control output")
+`endif
 
 endmodule : pipeline_sva
 
@@ -165,5 +296,34 @@ bind core_top pipeline_sva u_pipeline_sva (
     .bubble_ex  (bubble_ex),
 
     .dmem_we    (mem_stage_inst.dmem_inst.we),         // fallback: exmem_valid_q && exmem_ctrl_q.mem_write
-    .rf_we      (id_stage_inst.regfile_inst.rd_we)     // fallback: wb_rd_we
+    .rf_we      (id_stage_inst.regfile_inst.rd_we),    // fallback: wb_rd_we
+    .redirect_ex  (redirect_ex),
+    .exception_ex (exception_ex),
+    .pipe_stall (pipe_stall),
+    .if_pc(if_pc),
+    .ifid_instr(ifid_instr_q), 
+    .ifid_pc(ifid_pc_q),
+    .idex_pc(idex_pc_q), 
+    .exmem_pc4(exmem_pc4_q),
+    .idex_rs1_addr(idex_rs1_addr_q), 
+    .idex_rs2_addr(idex_rs2_addr_q),
+    .idex_rd_addr(idex_rd_addr_q), 
+    .stall_id(stall_id),
+    .jump_taken_ex(jump_taken_ex), 
+    .mispredict_ex(mispredict_ex),
+    .target_misaligned_ex(target_misaligned_ex),
+    .ifid_pack({ifid_valid_q, ifid_pc_q, ifid_instr_q, ifid_pred_taken_q, ifid_pred_target_q}),
+    .idex_pack({idex_valid_q, idex_pc_q, idex_rs1_q, idex_rs2_q, idex_imm_q,
+                idex_rs1_addr_q, idex_rs2_addr_q, idex_rd_addr_q, idex_ctrl_q,
+                idex_pred_taken_q, idex_pred_target_q}),
+    .exmem_pack({exmem_valid_q, exmem_ctrl_q, exmem_alu_result_q,
+                 exmem_store_data_q, exmem_pc4_q, exmem_rd_addr_q}),
+    .memwb_pack({memwb_valid_q, memwb_ctrl_q, memwb_alu_result_q, memwb_mem_rdata_q,
+                 memwb_pc4_q, memwb_rd_addr_q, memwb_store_addr_q,
+                 memwb_store_data_q, memwb_wb_data_q}),
+    .rf_rs1_addr(id_stage_inst.regfile_inst.rs1_addr),
+    .rf_rs2_addr(id_stage_inst.regfile_inst.rs2_addr),
+    .rf_rd_addr (id_stage_inst.regfile_inst.rd_addr),
+    .rf_rs1_data(id_stage_inst.regfile_inst.rs1_data),
+    .rf_rs2_data(id_stage_inst.regfile_inst.rs2_data)
 );
