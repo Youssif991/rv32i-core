@@ -148,7 +148,8 @@ test-tlb-unit: rtl/tlb.sv tb/tb_tlb.sv
 test-phase3-tlb: build
 	$(PYTHON) sw/run_test.py tb/programs/phase3_tlb_locality.s --sim $(SIM_BIN) --max-cycles 10000
 	$(PYTHON) sw/run_test.py tb/programs/phase3_tlb_4kb_pages.s --sim $(SIM_BIN) --max-cycles 10000
-	$(PYTHON) sw/run_test.py tb/programs/phase3_tlb_high_addr.s --sim $(SIM_BIN) --max-cycles 1000
+	$(PYTHON) sw/run_test.py tb/programs/phase3_tlb_thrash.s --sim $(SIM_BIN) --max-cycles 20000 --allow-high-addr
+	$(PYTHON) sw/run_test.py tb/programs/phase3_tlb_high_addr.s --sim $(SIM_BIN) --max-cycles 1000 --allow-high-addr
 
 assemble:
 	$(PYTHON) sw/asm.py $(PROGRAM)
