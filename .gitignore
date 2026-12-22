@@ -1,4 +1,4 @@
-obj_dir/
+obj_dir*/
 *.vcd
 *.fst
 retire_log.txt
@@ -6,3 +6,5 @@ golden_log.txt
 __pycache__/
 .DS_Store
 .vscode/settings.json
+cov_*.dat
+reports/coverage/*.log

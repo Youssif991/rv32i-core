@@ -56,6 +56,16 @@ module tb_core;
     end
   end
 
+
+   string cov_file;
+  /* verilator lint_off BLKSEQ */
+  task automatic dump_coverage();
+    if (!$value$plusargs("COVFILE=%s", cov_file)) cov_file = "coverage.dat";
+    $c("VerilatedCov::write(", cov_file, ".c_str());");
+  endtask
+  /* verilator lint_on BLKSEQ */
+
+
   initial begin
     if (!$value$plusargs("PROGRAM=%s", program_hex))
       program_hex = "tb/programs/sample_hazards.hex";
@@ -85,8 +95,10 @@ module tb_core;
 
     $fclose(trace_fd);
     $display("tb_core: reached MAX_CYCLES (%0d) on %s", max_cycles, program_hex);
+    dump_coverage(); 
     $finish;
   end
+
 
   logic [31:0] retire_pc;
   assign retire_pc = dut.memwb_pc4_q - 32'd4;
@@ -181,6 +193,7 @@ module tb_core;
                    dt_acc == 0 ? 0.0 : 100.0 * real'(dt_acc > dt_miss ? dt_acc - dt_miss : 0) / real'(dt_acc),
                    int'(dut.if_stage_inst.itlb_inst.evict_count_q) + int'(dut.mem_stage_inst.dtlb_inst.evict_count_q));
         end
+        dump_coverage();
         $finish;
       end else if (dut.memwb_ctrl_q.reg_write && (dut.memwb_rd_addr_q != 5'd0)) begin
         $fdisplay(trace_fd, "%08h R %0d %08h",
