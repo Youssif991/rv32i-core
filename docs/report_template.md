@@ -79,21 +79,66 @@ The waveform shows the PC advancing through the program, register writeback of t
 ## 1. Phase 1: Pipeline Hazards, Forwarding & Load-Use Stalling
 
 ### 1.1 Design Summary
-* Briefly describe your `rtl/hazard_unit.sv` forwarding priority (`EX/MEM` vs. `MEM/WB`), `x0` handling, and load-use stall/bubble insertion.
+
+A five-stage pipeline can encounter read-after-write (RAW) hazards when a consumer reaches EX before an earlier instruction writes its result back. Reading the register file alone can therefore provide a stale value. The hazard unit selects forwarding independently for both EX operands. It checks EX/MEM first, then MEM/WB, so the newest matching result wins. Destinations of x0 are excluded from forwarding.
+
+The existing EX-stage muxes use these selections; `core_top.sv` connects the hazard unit, forwarding values, and pipeline controls. MEM/WB forwarding uses the writeback-selected value, including loaded data. For a load-use dependency, when an ID/EX load's nonzero destination matches either source in ID, the hazard unit asserts `stall_if`, `stall_id`, and `bubble_ex` for one cycle. IF and ID hold while the load advances; the dependent instruction then receives the result from MEM/WB. Arithmetic dependencies can generally be resolved without stalling, and store data can also be forwarded. A dependency immediately after a load still requires one stall.
 
 ### 1.2 Verification Testbenches & Test Cases
+
+`make test-phase1` runs the integrated sample plus five directed programs. Each test assembles the program, runs the Verilator simulation, and compares the RTL retirement trace with `sw/golden_model.py`.
+
 | Test File (`.s`) | Target Hazard / Scenario | Expected Result | Status (PASS/FAIL) |
 | :--- | :--- | :--- | :---: |
-| `tb/programs/sample_hazards.s` | Baseline RAW + load-use | Matches `golden_model.py` | |
-| `tb/programs/...` | | | |
+| `tb/programs/sample_hazards.s` | Integrated EX/MEM and MEM/WB forwarding, store data, and load-use dependency | x3=15, memory[0]=15, x4=15, x5=30, x6=25 | PASS |
+| `tb/programs/phase1_exmem_forward.s` | EX/MEM forwarding to both ALU inputs and store data | x2=10; store value=15 | PASS |
+| `tb/programs/phase1_memwb_forward.s` | MEM/WB forwarding to rs1 | x2=7 | PASS |
+| `tb/programs/phase1_forward_priority.s` | EX/MEM priority when both stages match the same source | x2=2, using the newer EX/MEM value | PASS |
+| `tb/programs/phase1_load_use.s` | Load-use stall followed by MEM/WB forwarding | x3=42; exactly one stall cycle | PASS |
+| `tb/programs/phase1_x0.s` | Ignore writes to x0 and do not forward x0 | x1=5, x2=5; x0 remains zero | PASS |
 
-* Include key waveform screenshots (`dump.vcd`) demonstrating forwarding muxes (`fwd_a_sel`, `fwd_b_sel`) and load-use stalling (`stall_if`, `stall_id`, `bubble_ex`).
+The load-use test passes `--expected-stalls 1`; the testbench checks that exactly one stall cycle occurred. The full suite passed, and `make lint` also completed successfully.
+
+#### Waveform Evidence
+
+The screenshots below were captured from GTKWave and show the relevant forwarding and stall signals.
+
+**Integrated hazards (`sample_hazards.s`):** EX/MEM and MEM/WB forwarding, store-data forwarding, and load-use stall signals.
+
+![Integrated Phase 1 hazard waveform](../Results/Phase1/Phase1_samplehazards_after_forwarding.png)
+
+**EX/MEM forwarding (`phase1_exmem_forward.s`):** Both ALU operands and store data use the EX/MEM result.
+
+![EX/MEM forwarding waveform](../Results/Phase1/Phase1_exmem_forward_result.png)
+
+**MEM/WB forwarding (`phase1_memwb_forward.s`):** The rs1 value is selected from MEM/WB.
+
+![MEM/WB forwarding waveform](../Results/Phase1/phase1_memwb_forward_result.png)
+
+**Forwarding priority (`phase1_forward_priority.s`):** EX/MEM's newer value is selected over the older MEM/WB value.
+
+![Forwarding priority waveform](../Results/Phase1/Phase1_forward_priority_result.png)
+
+**Load-use stall (`phase1_load_use.s`):** The stall controls pulse together once; the dependent add then receives the loaded value.
+
+![Load-use waveform](../Results/Phase1/phase1_load_use_result.png)
 
 ### 1.3 Explicit AI Usage (Phase 1)
-* **Tool(s) Used:**
+
+* **Tool(s) Used:** OpenAI coding assistant (GPT-6 Luna) through Zed.
 * **Prompts / Questions Asked:**
-* **AI Output Summary:**
-* **Verification & Corrections:** Explain what you checked against Verilator waveforms or the RV32I spec, and any bugs/inaccuracies you corrected or rejected.
+  1. “Analyze the Phase 1 RV32I hazard requirements and inspect `hazard_unit.sv`, `core_top.sv`, `ex_stage.sv`, and `regfile.sv`. Explain EX/MEM and MEM/WB forwarding priority, x0 protection, and load-use stall/bubble timing. Return a design plan first; do not edit files.”
+  2. “Implement the agreed hazard-unit plan only: select EX/MEM forwarding before MEM/WB independently for both EX operands, exclude destination x0, and assert the IF/ID stall and EX bubble controls for a matching load-use dependency.”
+  3. “Create directed assembly tests for EX/MEM forwarding, MEM/WB forwarding, newest-producer priority, one-cycle load-use stalling, and x0. Run them against the golden model and make the load-use test assert exactly one stall cycle.”
+* **AI Output Log (summarized; not verbatim):**
+
+  | Prompt | AI output | How it was applied or checked |
+  | :---: | --- | --- |
+  | 1 | Mapped the requirements to the existing datapath: EX/MEM forwarding has priority over MEM/WB, x0 is excluded, load-use requires a hold and bubble, and the bypass mux belongs in EX rather than ID. | Compared the plan with the existing hazard-unit ports, core connections, and EX-stage muxes before implementation. |
+  | 2 | Produced combinational forwarding selectors for both EX operands and the matching load-use stall controls. | Implemented in `rtl/hazard_unit.sv`; `make lint` and the integrated `sample_hazards.s` simulation passed. |
+  | 3 | Proposed five focused assembly tests and an expected-stall check for the load-use case. | Added them to `make test-phase1`; all six programs matched the golden model, and the load-use case asserted exactly one stall. |
+
+* **Verification & Corrections:** `make lint` completed successfully, and all programs in `make test-phase1` matched the golden-model traces. The initial idea of forwarding into ID was corrected after inspecting the datapath: forwarding is selected at the EX-stage operand muxes. Confirm and adjust this log to match the team's actual use and verification.
 
 ---
 

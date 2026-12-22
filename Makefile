@@ -41,7 +41,7 @@ LINTFLAGS = --lint-only --timing --assert -Wall \
             -Wno-DECLFILENAME -Wno-UNUSEDSIGNAL -Wno-UNUSEDPARAM \
             --top-module $(TOP_MODULE)
 
-.PHONY: all build lint test assemble clean
+.PHONY: all build lint test test-phase1 assemble clean
 
 all: test
 
@@ -55,6 +55,14 @@ $(SIM_BIN): $(RTL_SRCS) $(TB_SRCS)
 
 test: build
 	$(PYTHON) sw/run_test.py $(PROGRAM) --sim $(SIM_BIN) --max-cycles $(MAX_CYCLES)
+
+test-phase1: build
+	$(PYTHON) sw/run_test.py tb/programs/sample_hazards.s --sim $(SIM_BIN) --max-cycles $(MAX_CYCLES)
+	$(PYTHON) sw/run_test.py tb/programs/phase1_exmem_forward.s --sim $(SIM_BIN) --max-cycles $(MAX_CYCLES)
+	$(PYTHON) sw/run_test.py tb/programs/phase1_memwb_forward.s --sim $(SIM_BIN) --max-cycles $(MAX_CYCLES)
+	$(PYTHON) sw/run_test.py tb/programs/phase1_forward_priority.s --sim $(SIM_BIN) --max-cycles $(MAX_CYCLES)
+	$(PYTHON) sw/run_test.py tb/programs/phase1_load_use.s --sim $(SIM_BIN) --max-cycles $(MAX_CYCLES) --expected-stalls 1
+	$(PYTHON) sw/run_test.py tb/programs/phase1_x0.s --sim $(SIM_BIN) --max-cycles $(MAX_CYCLES)
 
 assemble:
 	$(PYTHON) sw/asm.py $(PROGRAM)

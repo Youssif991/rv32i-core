@@ -27,12 +27,16 @@ module tb_core;
   string  program_hex;
   int     max_cycles;
   int     cycle_count = 0;
+  int     expected_stalls = 0;
+  int     stall_count = 0;
+  bit     check_stall_count = 1'b0;
 
   initial begin
     if (!$value$plusargs("PROGRAM=%s", program_hex))
       program_hex = "tb/programs/sample_hazards.hex";
     if (!$value$plusargs("MAX_CYCLES=%d", max_cycles))
       max_cycles = 1000;
+    check_stall_count = $value$plusargs("EXPECTED_STALLS=%d", expected_stalls);
 
     $dumpfile("dump.vcd");
     $dumpvars(0, tb_core);
@@ -62,10 +66,21 @@ module tb_core;
   assign retire_pc = dut.memwb_pc4_q - 32'd4;
 
   always_ff @(posedge clk or negedge rst_n) begin
+    if (!rst_n)
+      stall_count <= 0;
+    else if (dut.stall_if)
+      stall_count <= stall_count + 1;
+  end
+
+  always_ff @(posedge clk or negedge rst_n) begin
     if (!rst_n) begin
       // Held in reset: no trace logging
     end else if (dut.memwb_valid_q) begin
       if (dut.memwb_ctrl_q.is_ebreak) begin
+        if (check_stall_count && (stall_count != expected_stalls)) begin
+          $fatal(1, "Expected %0d stall cycles, observed %0d",
+                 expected_stalls, stall_count);
+        end
         $fclose(trace_fd);
         $display("tb_core: EBREAK retired at PC=0x%08h after %0d cycles (%s)",
                  retire_pc, cycle_count, program_hex);
