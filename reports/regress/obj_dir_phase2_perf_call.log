@@ -1,0 +1,439 @@
+asm.py: assembled 9 instructions -> tb/programs/phase2_perf_call.hex
+tb_core: EBREAK retired at PC=0x00000018 after 143 cycles (tb/programs/phase2_perf_call.hex)
+PERF mode=dynamic instrs=104 cycles=143 cpi=1.375 branches=20 taken=19 br_mispred=2 jumps=40 jmp_mispred=2 mispred_rate=6.67
+CACHE enabled=1 ic_hits=108 ic_misses=3 ic_hit_rate=97.30 dc_hits=0 dc_misses=1 dc_hit_rate=0.00 tot_hit_rate=96.43 ic_stalls=19 dc_stalls=9
+TLB itlb_acc=111 itlb_misses=1 itlb_hit_rate=99.10 dtlb_acc=1 dtlb_misses=1 dtlb_hit_rate=0.00 evictions=0
+- tb/tb_core.sv:197: Verilog $finish
+functional_coverage: hazard hit counts
+  FC_HZD_01_dep_rs1_only                         : 0  <-- NOT HIT
+  FC_HZD_02_dep_rs2_only                         : 0  <-- NOT HIT
+  FC_HZD_03_dep_both                             : 0  <-- NOT HIT
+  FC_HZD_04a_load_in_ex_independent              : 0  <-- NOT HIT
+  FC_HZD_04b_no_load_in_ex                       : 125             
+  FC_HZD_05_if_stall                             : 0  <-- NOT HIT
+  FC_HZD_06_id_stall                             : 0  <-- NOT HIT
+  FC_HZD_07_ex_bubble                            : 0  <-- NOT HIT
+  FC_HZD_08_all_three                            : 0  <-- NOT HIT
+  FC_HZD_09_load_dest_x0                         : 0  <-- NOT HIT
+  FC_HZD_10a_invalid_idex_no_stall               : 10             
+  FC_HZD_11a_invalid_ifid_no_stall               : 18             
+  FC_HZD_12_alu_dependency_no_stall              : 20             
+  FC_HZD_13_stall_released                       : 0  <-- NOT HIT
+  FC_HZD_14_bubble_inserted                      : 0  <-- NOT HIT
+  FC_HZD_15_pipeline_resumes                     : 0  <-- NOT HIT
+  FC_HZD_16a_false_positive_rs2_field            : 0  <-- NOT HIT
+  FC_HZD_16b_false_positive_rs1_field            : 0  <-- NOT HIT
+  FC_HZD_17_stall_with_redirect                  : 0  <-- NOT HIT
+  FC_HZD_X1a_rs1_only_response                   : 0  <-- NOT HIT
+  FC_HZD_X1b_rs2_only_response                   : 0  <-- NOT HIT
+  FC_HZD_X1c_both_response                       : 0  <-- NOT HIT
+  FC_HZD_X2a_rs1_only_recovery                   : 0  <-- NOT HIT
+  FC_HZD_X2b_rs2_only_recovery                   : 0  <-- NOT HIT
+  FC_HZD_X2c_both_recovery                       : 0  <-- NOT HIT
+functional_coverage: forwarding hit counts
+  FC_FWD_01_exmem_to_a                         : 20             
+  FC_FWD_02_exmem_to_b                         : 0  <-- NOT HIT
+  FC_FWD_03_memwb_to_a                         : 19             
+  FC_FWD_04_memwb_to_b                         : 0  <-- NOT HIT
+  FC_FWD_05a_exmem_priority_a                  : 0  <-- NOT HIT
+  FC_FWD_05b_exmem_priority_b                  : 0  <-- NOT HIT
+  FC_FWD_06_no_dependency                      : 1             
+  FC_FWD_06b_rs2_unused                        : 45             
+  FC_FWD_06c_rs1_unused                        : 0  <-- NOT HIT
+  FC_FWD_06d_no_operands_used                  : 30             
+  FC_FWD_06e_spurious_match_rs2_unused         : 0  <-- NOT HIT
+  FC_FWD_06f_spurious_match_rs1_unused         : 0  <-- NOT HIT
+  FC_FWD_07a_x0_rs1                            : 3             
+  FC_FWD_07b_x0_rs2                            : 20             
+  FC_FWD_07c_x0_rs1_with_x0_producer           : 0  <-- NOT HIT
+  FC_FWD_07d_x0_rs2_with_x0_producer           : 19             
+  FC_FWD_08a_both_from_exmem                   : 0  <-- NOT HIT
+  FC_FWD_08b_both_from_memwb                   : 0  <-- NOT HIT
+  FC_FWD_08c_a_exmem_b_memwb                   : 0  <-- NOT HIT
+  FC_FWD_08d_a_memwb_b_exmem                   : 0  <-- NOT HIT
+
+functional_coverage: instruction hit counts
+  FC_INS_CAT_CAT_R                                : 0  <-- NOT HIT
+  FC_INS_CAT_CAT_I_ALU                            : 58             
+  FC_INS_CAT_CAT_I_LOAD                           : 0  <-- NOT HIT
+  FC_INS_CAT_CAT_I_JALR                           : 21             
+  FC_INS_CAT_CAT_S                                : 1             
+  FC_INS_CAT_CAT_B                                : 20             
+  FC_INS_CAT_CAT_U                                : 0  <-- NOT HIT
+  FC_INS_CAT_CAT_J                                : 20             
+  FC_INS_CAT_CAT_SYS                              : 1             
+  FC_INS_CAT_CAT_ILLEGAL                          : 0  <-- NOT HIT
+  FC_INS_INSN_I_LUI                              : 0  <-- NOT HIT
+  FC_INS_INSN_I_AUIPC                            : 0  <-- NOT HIT
+  FC_INS_INSN_I_JAL                              : 20             
+  FC_INS_INSN_I_JALR                             : 21             
+  FC_INS_INSN_I_BEQ                              : 0  <-- NOT HIT
+  FC_INS_INSN_I_BNE                              : 20             
+  FC_INS_INSN_I_BLT                              : 0  <-- NOT HIT
+  FC_INS_INSN_I_BGE                              : 0  <-- NOT HIT
+  FC_INS_INSN_I_BLTU                             : 0  <-- NOT HIT
+  FC_INS_INSN_I_BGEU                             : 0  <-- NOT HIT
+  FC_INS_INSN_I_LB                               : 0  <-- NOT HIT
+  FC_INS_INSN_I_LH                               : 0  <-- NOT HIT
+  FC_INS_INSN_I_LW                               : 0  <-- NOT HIT
+  FC_INS_INSN_I_LBU                              : 0  <-- NOT HIT
+  FC_INS_INSN_I_LHU                              : 0  <-- NOT HIT
+  FC_INS_INSN_I_SB                               : 0  <-- NOT HIT
+  FC_INS_INSN_I_SH                               : 0  <-- NOT HIT
+  FC_INS_INSN_I_SW                               : 1             
+  FC_INS_INSN_I_ADDI                             : 58             
+  FC_INS_INSN_I_SLTI                             : 0  <-- NOT HIT
+  FC_INS_INSN_I_SLTIU                            : 0  <-- NOT HIT
+  FC_INS_INSN_I_XORI                             : 0  <-- NOT HIT
+  FC_INS_INSN_I_ORI                              : 0  <-- NOT HIT
+  FC_INS_INSN_I_ANDI                             : 0  <-- NOT HIT
+  FC_INS_INSN_I_SLLI                             : 0  <-- NOT HIT
+  FC_INS_INSN_I_SRLI                             : 0  <-- NOT HIT
+  FC_INS_INSN_I_SRAI                             : 0  <-- NOT HIT
+  FC_INS_INSN_I_ADD                              : 0  <-- NOT HIT
+  FC_INS_INSN_I_SUB                              : 0  <-- NOT HIT
+  FC_INS_INSN_I_SLL                              : 0  <-- NOT HIT
+  FC_INS_INSN_I_SLT                              : 0  <-- NOT HIT
+  FC_INS_INSN_I_SLTU                             : 0  <-- NOT HIT
+  FC_INS_INSN_I_XOR                              : 0  <-- NOT HIT
+  FC_INS_INSN_I_SRL                              : 0  <-- NOT HIT
+  FC_INS_INSN_I_SRA                              : 0  <-- NOT HIT
+  FC_INS_INSN_I_OR                               : 0  <-- NOT HIT
+  FC_INS_INSN_I_AND                              : 0  <-- NOT HIT
+  FC_INS_INSN_I_ECALL                            : 0  <-- NOT HIT
+  FC_INS_INSN_I_EBREAK                           : 1             
+  FC_INS_INSN_I_ILLEGAL                          : 0  <-- NOT HIT
+  FC_INS_RD_x0 : 21             
+  FC_INS_RD_x1 : 20             
+  FC_INS_RD_x2 : 0  <-- NOT HIT
+  FC_INS_RD_x3 : 0  <-- NOT HIT
+  FC_INS_RD_x4 : 0  <-- NOT HIT
+  FC_INS_RD_x5 : 22             
+  FC_INS_RD_x6 : 36             
+  FC_INS_RD_x7 : 0  <-- NOT HIT
+  FC_INS_RD_x8 : 0  <-- NOT HIT
+  FC_INS_RD_x9 : 0  <-- NOT HIT
+  FC_INS_RD_x10 : 0  <-- NOT HIT
+  FC_INS_RD_x11 : 0  <-- NOT HIT
+  FC_INS_RD_x12 : 0  <-- NOT HIT
+  FC_INS_RD_x13 : 0  <-- NOT HIT
+  FC_INS_RD_x14 : 0  <-- NOT HIT
+  FC_INS_RD_x15 : 0  <-- NOT HIT
+  FC_INS_RD_x16 : 0  <-- NOT HIT
+  FC_INS_RD_x17 : 0  <-- NOT HIT
+  FC_INS_RD_x18 : 0  <-- NOT HIT
+  FC_INS_RD_x19 : 0  <-- NOT HIT
+  FC_INS_RD_x20 : 0  <-- NOT HIT
+  FC_INS_RD_x21 : 0  <-- NOT HIT
+  FC_INS_RD_x22 : 0  <-- NOT HIT
+  FC_INS_RD_x23 : 0  <-- NOT HIT
+  FC_INS_RD_x24 : 0  <-- NOT HIT
+  FC_INS_RD_x25 : 0  <-- NOT HIT
+  FC_INS_RD_x26 : 0  <-- NOT HIT
+  FC_INS_RD_x27 : 0  <-- NOT HIT
+  FC_INS_RD_x28 : 0  <-- NOT HIT
+  FC_INS_RD_x29 : 0  <-- NOT HIT
+  FC_INS_RD_x30 : 0  <-- NOT HIT
+  FC_INS_RD_x31 : 0  <-- NOT HIT
+  FC_INS_RS1_x0 : 3             
+  FC_INS_RS1_x1 : 21             
+  FC_INS_RS1_x2 : 0  <-- NOT HIT
+  FC_INS_RS1_x3 : 0  <-- NOT HIT
+  FC_INS_RS1_x4 : 0  <-- NOT HIT
+  FC_INS_RS1_x5 : 41             
+  FC_INS_RS1_x6 : 35             
+  FC_INS_RS1_x7 : 0  <-- NOT HIT
+  FC_INS_RS1_x8 : 0  <-- NOT HIT
+  FC_INS_RS1_x9 : 0  <-- NOT HIT
+  FC_INS_RS1_x10 : 0  <-- NOT HIT
+  FC_INS_RS1_x11 : 0  <-- NOT HIT
+  FC_INS_RS1_x12 : 0  <-- NOT HIT
+  FC_INS_RS1_x13 : 0  <-- NOT HIT
+  FC_INS_RS1_x14 : 0  <-- NOT HIT
+  FC_INS_RS1_x15 : 0  <-- NOT HIT
+  FC_INS_RS1_x16 : 0  <-- NOT HIT
+  FC_INS_RS1_x17 : 0  <-- NOT HIT
+  FC_INS_RS1_x18 : 0  <-- NOT HIT
+  FC_INS_RS1_x19 : 0  <-- NOT HIT
+  FC_INS_RS1_x20 : 0  <-- NOT HIT
+  FC_INS_RS1_x21 : 0  <-- NOT HIT
+  FC_INS_RS1_x22 : 0  <-- NOT HIT
+  FC_INS_RS1_x23 : 0  <-- NOT HIT
+  FC_INS_RS1_x24 : 0  <-- NOT HIT
+  FC_INS_RS1_x25 : 0  <-- NOT HIT
+  FC_INS_RS1_x26 : 0  <-- NOT HIT
+  FC_INS_RS1_x27 : 0  <-- NOT HIT
+  FC_INS_RS1_x28 : 0  <-- NOT HIT
+  FC_INS_RS1_x29 : 0  <-- NOT HIT
+  FC_INS_RS1_x30 : 0  <-- NOT HIT
+  FC_INS_RS1_x31 : 0  <-- NOT HIT
+  FC_INS_RS2_x0 : 20             
+  FC_INS_RS2_x1 : 0  <-- NOT HIT
+  FC_INS_RS2_x2 : 0  <-- NOT HIT
+  FC_INS_RS2_x3 : 0  <-- NOT HIT
+  FC_INS_RS2_x4 : 0  <-- NOT HIT
+  FC_INS_RS2_x5 : 0  <-- NOT HIT
+  FC_INS_RS2_x6 : 1             
+  FC_INS_RS2_x7 : 0  <-- NOT HIT
+  FC_INS_RS2_x8 : 0  <-- NOT HIT
+  FC_INS_RS2_x9 : 0  <-- NOT HIT
+  FC_INS_RS2_x10 : 0  <-- NOT HIT
+  FC_INS_RS2_x11 : 0  <-- NOT HIT
+  FC_INS_RS2_x12 : 0  <-- NOT HIT
+  FC_INS_RS2_x13 : 0  <-- NOT HIT
+  FC_INS_RS2_x14 : 0  <-- NOT HIT
+  FC_INS_RS2_x15 : 0  <-- NOT HIT
+  FC_INS_RS2_x16 : 0  <-- NOT HIT
+  FC_INS_RS2_x17 : 0  <-- NOT HIT
+  FC_INS_RS2_x18 : 0  <-- NOT HIT
+  FC_INS_RS2_x19 : 0  <-- NOT HIT
+  FC_INS_RS2_x20 : 0  <-- NOT HIT
+  FC_INS_RS2_x21 : 0  <-- NOT HIT
+  FC_INS_RS2_x22 : 0  <-- NOT HIT
+  FC_INS_RS2_x23 : 0  <-- NOT HIT
+  FC_INS_RS2_x24 : 0  <-- NOT HIT
+  FC_INS_RS2_x25 : 0  <-- NOT HIT
+  FC_INS_RS2_x26 : 0  <-- NOT HIT
+  FC_INS_RS2_x27 : 0  <-- NOT HIT
+  FC_INS_RS2_x28 : 0  <-- NOT HIT
+  FC_INS_RS2_x29 : 0  <-- NOT HIT
+  FC_INS_RS2_x30 : 0  <-- NOT HIT
+  FC_INS_RS2_x31 : 0  <-- NOT HIT
+  FC_INS_IMM_I_ALU_zero                 : 1             
+  FC_INS_IMM_I_ALU_plus1                : 0  <-- NOT HIT
+  FC_INS_IMM_I_ALU_minus1               : 21             
+  FC_INS_IMM_I_ALU_max2047              : 0  <-- NOT HIT
+  FC_INS_IMM_I_ALU_minm2048             : 0  <-- NOT HIT
+  FC_INS_IMM_I_ALU_pos_other            : 36             
+  FC_INS_IMM_I_ALU_neg_other            : 0  <-- NOT HIT
+  FC_INS_IMM_LOAD_zero                 : 0  <-- NOT HIT
+  FC_INS_IMM_LOAD_plus1                : 0  <-- NOT HIT
+  FC_INS_IMM_LOAD_minus1               : 0  <-- NOT HIT
+  FC_INS_IMM_LOAD_max2047              : 0  <-- NOT HIT
+  FC_INS_IMM_LOAD_minm2048             : 0  <-- NOT HIT
+  FC_INS_IMM_LOAD_pos_other            : 0  <-- NOT HIT
+  FC_INS_IMM_LOAD_neg_other            : 0  <-- NOT HIT
+  FC_INS_IMM_STORE_zero                 : 1             
+  FC_INS_IMM_STORE_plus1                : 0  <-- NOT HIT
+  FC_INS_IMM_STORE_minus1               : 0  <-- NOT HIT
+  FC_INS_IMM_STORE_max2047              : 0  <-- NOT HIT
+  FC_INS_IMM_STORE_minm2048             : 0  <-- NOT HIT
+  FC_INS_IMM_STORE_pos_other            : 0  <-- NOT HIT
+  FC_INS_IMM_STORE_neg_other            : 0  <-- NOT HIT
+  FC_INS_IMM_JALR_zero                 : 21             
+  FC_INS_IMM_JALR_plus1                : 0  <-- NOT HIT
+  FC_INS_IMM_JALR_minus1               : 0  <-- NOT HIT
+  FC_INS_IMM_JALR_max2047              : 0  <-- NOT HIT
+  FC_INS_IMM_JALR_minm2048             : 0  <-- NOT HIT
+  FC_INS_IMM_JALR_pos_other            : 0  <-- NOT HIT
+  FC_INS_IMM_JALR_neg_other            : 0  <-- NOT HIT
+  FC_INS_IMM_  LUI_zero                 : 0  <-- NOT HIT
+  FC_INS_IMM_  LUI_lowest_nonzero       : 0  <-- NOT HIT
+  FC_INS_IMM_  LUI_msb_only             : 0  <-- NOT HIT
+  FC_INS_IMM_  LUI_all_ones             : 0  <-- NOT HIT
+  FC_INS_IMM_  LUI_other                : 0  <-- NOT HIT
+  FC_INS_IMM_AUIPC_zero                 : 0  <-- NOT HIT
+  FC_INS_IMM_AUIPC_lowest_nonzero       : 0  <-- NOT HIT
+  FC_INS_IMM_AUIPC_msb_only             : 0  <-- NOT HIT
+  FC_INS_IMM_AUIPC_all_ones             : 0  <-- NOT HIT
+  FC_INS_IMM_AUIPC_other                : 0  <-- NOT HIT
+  FC_INS_IMM_SLLI_shamt0               : 0  <-- NOT HIT
+  FC_INS_IMM_SLLI_shamt1               : 0  <-- NOT HIT
+  FC_INS_IMM_SLLI_shamt31              : 0  <-- NOT HIT
+  FC_INS_IMM_SLLI_shamt_other          : 0  <-- NOT HIT
+  FC_INS_IMM_SRLI_shamt0               : 0  <-- NOT HIT
+  FC_INS_IMM_SRLI_shamt1               : 0  <-- NOT HIT
+  FC_INS_IMM_SRLI_shamt31              : 0  <-- NOT HIT
+  FC_INS_IMM_SRLI_shamt_other          : 0  <-- NOT HIT
+  FC_INS_IMM_SRAI_shamt0               : 0  <-- NOT HIT
+  FC_INS_IMM_SRAI_shamt1               : 0  <-- NOT HIT
+  FC_INS_IMM_SRAI_shamt31              : 0  <-- NOT HIT
+  FC_INS_IMM_SRAI_shamt_other          : 0  <-- NOT HIT
+  FC_INS_X_ALU_ALU_ADD_RS2                      : 0  <-- NOT HIT
+  FC_INS_X_ALU_ALU_ADD_IMM                      : 43             
+  FC_INS_X_ALU_ALU_SUB_RS2                      : 0  <-- NOT HIT
+  FC_INS_X_ALU_ALU_AND_RS2                      : 0  <-- NOT HIT
+  FC_INS_X_ALU_ALU_AND_IMM                      : 0  <-- NOT HIT
+  FC_INS_X_ALU_ALU_OR_RS2                      : 0  <-- NOT HIT
+  FC_INS_X_ALU_ALU_OR_IMM                      : 0  <-- NOT HIT
+  FC_INS_X_ALU_ALU_XOR_RS2                      : 0  <-- NOT HIT
+  FC_INS_X_ALU_ALU_XOR_IMM                      : 0  <-- NOT HIT
+  FC_INS_X_ALU_ALU_SLL_RS2                      : 0  <-- NOT HIT
+  FC_INS_X_ALU_ALU_SLL_IMM                      : 0  <-- NOT HIT
+  FC_INS_X_ALU_ALU_SRL_RS2                      : 0  <-- NOT HIT
+  FC_INS_X_ALU_ALU_SRL_IMM                      : 0  <-- NOT HIT
+  FC_INS_X_ALU_ALU_SRA_RS2                      : 0  <-- NOT HIT
+  FC_INS_X_ALU_ALU_SRA_IMM                      : 0  <-- NOT HIT
+  FC_INS_X_ALU_ALU_SLT_RS2                      : 0  <-- NOT HIT
+  FC_INS_X_ALU_ALU_SLT_IMM                      : 0  <-- NOT HIT
+  FC_INS_X_ALU_ALU_SLTU_RS2                      : 0  <-- NOT HIT
+  FC_INS_X_ALU_ALU_SLTU_IMM                      : 0  <-- NOT HIT
+  FC_INS_X_ALU_ALU_LUI_IMM                      : 0  <-- NOT HIT
+  FC_INS_REG_rs1_eq_rs2                          : 0  <-- NOT HIT
+  FC_INS_REG_rd_eq_rs1                           : 56             
+  FC_INS_REG_rd_eq_rs2                           : 0  <-- NOT HIT
+  FC_INS_REG_rd_eq_rs1_eq_rs2                    : 0  <-- NOT HIT
+  FC_INS_REG_rs1_is_x0                           : 3             
+  FC_INS_REG_rs2_is_x0                           : 20             
+  FC_INS_REG_nop                                 : 0  <-- NOT HIT
+  FC_INS_REG_jal_call_ra                         : 20             
+  FC_INS_REG_jalr_ret                            : 21             
+  FC_INS_X_rd_x0_R                               : 0  <-- NOT HIT
+  FC_INS_X_rd_x0_I_ALU                           : 0  <-- NOT HIT
+  FC_INS_X_rd_x0_LOAD                            : 0  <-- NOT HIT
+  FC_INS_X_rd_x0_JALR                            : 21             
+  FC_INS_X_rd_x0_U                               : 0  <-- NOT HIT
+  FC_INS_X_rd_x0_J                               : 0  <-- NOT HIT
+  FC_INS_X_rd_eq_rs1_R                           : 0  <-- NOT HIT
+  FC_INS_X_rd_eq_rs1_I_ALU                       : 56             
+  FC_INS_X_rd_eq_rs1_LOAD                        : 0  <-- NOT HIT
+  FC_INS_X_rd_eq_rs1_JALR                        : 0  <-- NOT HIT
+  FC_INS_IMM_jal_forward                         : 20             
+  FC_INS_IMM_jal_backward                        : 0  <-- NOT HIT
+  FC_INS_DIAG_shift_nonstd_funct7                : 0  <-- NOT HIT
+  FC_ALU_ADD_ovf_pos                             : 0  <-- NOT HIT
+  FC_ALU_ADD_ovf_neg                             : 0  <-- NOT HIT
+  FC_ALU_ADD_carry_out                           : 20             
+  FC_ALU_ADD_zero_result                         : 2             
+  FC_ALU_SUB_ovf                                 : 0  <-- NOT HIT
+  FC_ALU_SUB_borrow                              : 0  <-- NOT HIT
+  FC_ALU_SUB_equal_operands                      : 0  <-- NOT HIT
+  FC_ALU_SLT_result1                             : 0  <-- NOT HIT
+  FC_ALU_SLT_result0                             : 0  <-- NOT HIT
+  FC_ALU_SLT_equal_operands                      : 0  <-- NOT HIT
+  FC_ALU_SLT_sign_differs                        : 0  <-- NOT HIT
+  FC_ALU_SLTU_result1                            : 0  <-- NOT HIT
+  FC_ALU_SLTU_result0                            : 0  <-- NOT HIT
+  FC_ALU_SLTU_equal_operands                     : 0  <-- NOT HIT
+  FC_ALU_SLTU_sign_differs                       : 0  <-- NOT HIT
+  FC_ALU_SLL_shamt0                              : 0  <-- NOT HIT
+  FC_ALU_SLL_shamt31                             : 0  <-- NOT HIT
+  FC_ALU_SLL_shamt_other                         : 0  <-- NOT HIT
+  FC_ALU_SRL_shamt0                              : 0  <-- NOT HIT
+  FC_ALU_SRL_shamt31                             : 0  <-- NOT HIT
+  FC_ALU_SRL_msb_set_shifted                     : 0  <-- NOT HIT
+  FC_ALU_SRA_shamt0                              : 0  <-- NOT HIT
+  FC_ALU_SRA_shamt31                             : 0  <-- NOT HIT
+  FC_ALU_SRA_negative_shifted                    : 0  <-- NOT HIT
+  FC_ALU_SRA_positive_shifted                    : 0  <-- NOT HIT
+  FC_ALU_AND_zero_result                         : 0  <-- NOT HIT
+  FC_ALU_AND_all_ones_result                     : 0  <-- NOT HIT
+  FC_ALU_AND_equal_operands                      : 0  <-- NOT HIT
+  FC_ALU_OR_zero_result                          : 0  <-- NOT HIT
+  FC_ALU_OR_all_ones_result                      : 0  <-- NOT HIT
+  FC_ALU_OR_equal_operands                       : 0  <-- NOT HIT
+  FC_ALU_XOR_zero_result                         : 0  <-- NOT HIT
+  FC_ALU_XOR_all_ones_result                     : 0  <-- NOT HIT
+  FC_ALU_XOR_one_operand_zero                    : 0  <-- NOT HIT
+  FC_ALU_AUIPC_pc_operand                        : 0  <-- NOT HIT
+
+functional_coverage: branch hit counts
+  FC_BR_01_beq                                   : 0  <-- NOT HIT
+  FC_BR_02_bne                                   : 20             
+  FC_BR_03_blt                                   : 0  <-- NOT HIT
+  FC_BR_04_bge                                   : 0  <-- NOT HIT
+  FC_BR_05_bltu                                  : 0  <-- NOT HIT
+  FC_BR_06_bgeu                                  : 0  <-- NOT HIT
+  FC_BR_07_beq_taken                             : 0  <-- NOT HIT
+  FC_BR_08_beq_not_taken                         : 0  <-- NOT HIT
+  FC_BR_09_bne_taken                             : 19             
+  FC_BR_10_bne_not_taken                         : 1             
+  FC_BR_11_blt_taken                             : 0  <-- NOT HIT
+  FC_BR_12_blt_not_taken                         : 0  <-- NOT HIT
+  FC_BR_13_bge_taken                             : 0  <-- NOT HIT
+  FC_BR_14_bge_not_taken                         : 0  <-- NOT HIT
+  FC_BR_15_bltu_taken                            : 0  <-- NOT HIT
+  FC_BR_16_bltu_not_taken                        : 0  <-- NOT HIT
+  FC_BR_17_bgeu_taken                            : 0  <-- NOT HIT
+  FC_BR_18_bgeu_not_taken                        : 0  <-- NOT HIT
+  FC_BR_19_equal_operands                        : 1             
+  FC_BR_20_signed_a_lt_b                         : 0  <-- NOT HIT
+  FC_BR_21_signed_a_gt_b                         : 19             
+  FC_BR_22_unsigned_a_lt_b                       : 0  <-- NOT HIT
+  FC_BR_23_unsigned_a_gt_b                       : 19             
+  FC_BR_24_signed_unsigned_differ                : 0  <-- NOT HIT
+  FC_BR_24a_differ_blt                           : 0  <-- NOT HIT
+  FC_BR_24b_differ_bge                           : 0  <-- NOT HIT
+  FC_BR_24c_differ_bltu                          : 0  <-- NOT HIT
+  FC_BR_24d_differ_bgeu                          : 0  <-- NOT HIT
+  FC_BR_19a_equal_beq                            : 0  <-- NOT HIT
+  FC_BR_19b_equal_bne                            : 1             
+  FC_BR_19c_equal_blt                            : 0  <-- NOT HIT
+  FC_BR_19d_equal_bge                            : 0  <-- NOT HIT
+  FC_BR_19e_equal_bltu                           : 0  <-- NOT HIT
+  FC_BR_19f_equal_bgeu                           : 0  <-- NOT HIT
+  FC_BR_25_small_positive_offset                 : 0  <-- NOT HIT
+  FC_BR_26_small_negative_offset                 : 20             
+  FC_BR_27_max_positive_offset                   : 0  <-- NOT HIT
+  FC_BR_28_min_negative_offset                   : 0  <-- NOT HIT
+  FC_BR_29_forward                               : 0  <-- NOT HIT
+  FC_BR_30_backward                              : 20             
+  FC_BR_31_taken_redirects                       : 1             
+  FC_BR_32_not_taken_no_redirect                 : 0  <-- NOT HIT
+  FC_BR_33_taken_target_aligned                  : 19             
+  FC_BR_34_taken_target_misaligned               : 0  <-- NOT HIT
+  FC_BR_35_misaligned_target_to_trap_vector      : 0  <-- NOT HIT
+  FC_BR_36_ifid_flushed_after_redirect           : 1             
+  FC_BR_36b_idex_flushed_after_redirect          : 1             
+  FC_BR_DIAG_not_taken_misaligned_target         : 0  <-- NOT HIT
+
+============================================================
+  MEMORY FUNCTIONAL COVERAGE REPORT
+  (5 / 43 bins hit = 11.6%)
+------------------------------------------------------------
+  [Group A] Instructions
+    FC_MEM_01 (LB)                  : 0
+    FC_MEM_02 (LH)                  : 0
+    FC_MEM_03 (LW)                  : 0
+    FC_MEM_04 (LBU)                 : 0
+    FC_MEM_05 (LHU)                 : 0
+    FC_MEM_06 (SB)                  : 0
+    FC_MEM_07 (SH)                  : 0
+    FC_MEM_08 (SW)                  : 1
+  [Group B] Size & Signedness
+    FC_MEM_09 (Byte access)         : 0
+    FC_MEM_10 (Halfword access)     : 0
+    FC_MEM_11 (Word access)         : 1
+    FC_MEM_12 (Signed byte load)    : 0
+    FC_MEM_13 (Unsigned byte load)  : 0
+    FC_MEM_14 (Signed half load)    : 0
+    FC_MEM_15 (Unsigned half load)  : 0
+  [Group C] Alignment
+    FC_MEM_16 (Aligned byte)        : 0
+    FC_MEM_17 (Aligned halfword)    : 0
+    FC_MEM_18 (Aligned word)        : 1
+    FC_MEM_19 (Misaligned halfword) : 0
+    FC_MEM_20 (Misaligned word)     : 0
+  [Group D] Load Data Scenarios
+    FC_MEM_21 (LB MSB=1)            : 0
+    FC_MEM_22 (LB MSB=0)            : 0
+    FC_MEM_23 (LBU)                 : 0
+    FC_MEM_24 (LH MSB=1)            : 0
+    FC_MEM_25 (LH MSB=0)            : 0
+    FC_MEM_26 (LHU)                 : 0
+    FC_MEM_27 (Load zero)           : 0
+    FC_MEM_28 (Load all ones)       : 0
+  [Group E] Pipeline & Exceptions
+    FC_MEM_29 (Valid load in MEM)   : 0
+    FC_MEM_30 (Store retired in WB) : 1
+    FC_MEM_31 (Load rd != x0)       : 0
+    FC_MEM_32 (Load to x0)          : 0
+    FC_MEM_33 (Back-to-back mem ops): 0
+    FC_MEM_34 (Misaligned load)     : 0
+    FC_MEM_35 (Misaligned store)    : 0
+    FC_MEM_36 (Misaligned -> trap)  : 0
+    FC_MEM_37 (Store zero)          : 0
+    FC_MEM_38 (Store all ones)      : 0
+  [Group F] Memory Interactions
+    FC_MEM_39 (Store->load same adr): 0
+    FC_MEM_40 (Load->store adjacent): 0
+    FC_MEM_41 (Access at addr 0)    : 1
+    FC_MEM_42 (Last dmem word)      : 0
+    FC_MEM_43 (Beyond dmem size)    : 0
+============================================================
+golden_model: halted (EBREAK at PC=0x00000018)
+golden_model: 63 retirements written to golden_log.txt
+== Assembling tb/programs/phase2_perf_call.s -> tb/programs/phase2_perf_call.hex ==
+== Running RTL simulation on tb/programs/phase2_perf_call.hex ==
+== Running golden model on tb/programs/phase2_perf_call.hex ==
+PASS: tb/programs/phase2_perf_call.hex matches golden_model.py (63 retirements).

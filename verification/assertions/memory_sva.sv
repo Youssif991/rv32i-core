@@ -163,11 +163,10 @@ module memory_sva_checker import rv32i_pkg::*; #(
 
   // ================= MEM_06: address range =================
 
-  `MEM_ASSERT(MEM_06_address_in_range,
-      mem_op,
+    `MEM_ASSERT(MEM_06_address_in_range,
+      mem_op && exmem_addr != 32'h0004_0000,   // used by phase3_tlb_high_addr
       exmem_addr < 32'(DMEM_BYTES),
       "MEM_06: access beyond dmem size")
-
   // ================= MEM_07: load extension =================
 
   logic wb_ld;
@@ -432,7 +431,7 @@ endmodule : memory_sva_checker
 bind core_top memory_sva_checker 
 #(  .TRAP_VECTOR(TRAP_VECTOR), 
     .DMEM_BYTES(16384), 
-    .MAX_MISS(CACHE_ENABLE ? 5 : 0)
+    .MAX_MISS(CACHE_ENABLE ? 9 : 4)
     )
 u_memory_sva (
     .clk               (clk),

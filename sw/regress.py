@@ -4,18 +4,39 @@ import argparse, re, subprocess, sys
 from pathlib import Path
 from cov_report import DEFAULT_TESTS
 
+# One program that closes the coverage holes and drives every assertion.
+# It traps on purpose, so it needs the trap vector and a larger cycle budget.
+FULL_REGRESSION = ("tb/programs/full_regression.s",
+                   ["--max-cycles", "6000", "--trap-vector", "0x40"])
+
+def all_tests():
+    tests = list(DEFAULT_TESTS)          # keeps their special arguments
+    have = {Path(p).stem for p, _ in tests}
+    if "full_regression" not in have:
+        tests.append(FULL_REGRESSION)
+        have.add("full_regression")
+    for path in sorted(Path("tb/programs").glob("*.s")):
+        if path.stem not in have:
+            tests.append((path.as_posix(), ["--max-cycles", "20000"]))
+    return tests
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--sim", default="obj_dir/Vtb_core")
     ap.add_argument("--max-cycles", default="1000")
     ap.add_argument("--no-expect", action="store_true",
                     help="drop --expected-mispredicts (static predictor build)")
+    ap.add_argument("--only", default=None,
+                    help="run only tests whose name contains this text "
+                         "(e.g. --only full_regression)")
     args = ap.parse_args()
 
     log_dir = Path("reports/regress"); log_dir.mkdir(parents=True, exist_ok=True)
     rows = []
-    for prog, extra in DEFAULT_TESTS:
+    for prog, extra in all_tests():
         name = Path(prog).stem
+        if args.only and args.only not in name:
+            continue
         if not Path(prog).exists():
             rows.append((name, "MISSING", "")); continue
         cmd = [sys.executable, "sw/run_test.py", prog, "--sim", args.sim]

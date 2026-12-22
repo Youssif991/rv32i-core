@@ -86,13 +86,15 @@ module pipeline_sva import rv32i_pkg::*; #(
   // changes on exactly the same edge as the DUT pipeline registers.
 
   logic ifid_valid_q1, bubble_q1, out_of_reset;
-  logic stall_q1;
-  logic reset_sampled_q1;                                 
+  logic stall_q1;                                
   logic redirect_adv_q1, exc_adv_q1;
   logic [W_IFID-1:0]  ifid_pack_q1;   logic [W_IDEX-1:0]  idex_pack_q1;
   logic [W_EXMEM-1:0] exmem_pack_q1;  logic [W_MEMWB-1:0] memwb_pack_q1;
   logic [31:0] if_pc_q1, ifid_pc_q1, idex_pc_q1;
   logic idex_valid_q1, exc_q1, adv_q1, ifid_load_q1, idex_load_q1;
+
+  logic seen_edge_q = 1'b0;
+  always_ff @(posedge clk) seen_edge_q <= 1'b1;
 
   always_ff @(posedge clk or negedge rst_n) begin
     if (!rst_n) begin
@@ -112,14 +114,12 @@ module pipeline_sva import rv32i_pkg::*; #(
         adv_q1 <= 1'b0;
         ifid_load_q1 <= 1'b0;
         idex_load_q1 <= 1'b0;
-        reset_sampled_q1 <= 1'b0;
 
     end else begin
         ifid_valid_q1 <= ifid_valid;
         bubble_q1     <= bubble_ex && !pipe_stall;   // only arm if the pipeline advances
         stall_q1      <= pipe_stall;
         out_of_reset  <= 1'b1;
-        reset_sampled_q1 <= 1'b1;
         redirect_adv_q1 <= redirect_ex  && !pipe_stall;
         exc_adv_q1      <= exception_ex && !pipe_stall;
         ifid_pack_q1 <= ifid_pack;  idex_pack_q1 <= idex_pack;
@@ -210,8 +210,8 @@ module pipeline_sva import rv32i_pkg::*; #(
 
   PIPE_06_vac: cover property (@(posedge clk) !out_of_reset);
   // ---- reset completeness (extends PIPE_06) ----
-  PIPE_06c_reset_state: assert property (@(posedge clk)
-      (!out_of_reset && reset_sampled_q1) |->
+   PIPE_06c_reset_state: assert property (@(posedge clk)
+      (!out_of_reset && seen_edge_q) |->
         (if_pc == 32'd0 &&
          ifid_instr == 32'h0000_0013 &&
          !dmem_we &&
@@ -220,7 +220,7 @@ module pipeline_sva import rv32i_pkg::*; #(
     else $fatal(1, "PIPE_06c: reset state incomplete (pc/NOP/we/redirect)");
 
   PIPE_06c_vac: cover property (@(posedge clk)
-      !out_of_reset && reset_sampled_q1);
+      !out_of_reset && seen_edge_q);
 
   // ---- invalid ID/EX: inert addresses, cannot redirect or trap ----
   `PIPE_ASSERT(PIPE_07_invalid_idex_addrs_zero, !idex_valid,

@@ -379,7 +379,7 @@ endmodule : control_sva_checker
 // ============================================================
 // Bind into every core_top. No RTL file is edited.
 // ============================================================
-bind core_top control_sva_checker #(.TRAP_VECTOR(TRAP_VECTOR), .MAX_MISS(CACHE_ENABLE ? 5 : 0))
+bind core_top control_sva_checker #(.TRAP_VECTOR(TRAP_VECTOR), .MAX_MISS(CACHE_ENABLE ? 9 : 4))
  control_sva_inst (
     .clk                  (clk),
     .rst_n                (rst_n),

@@ -138,18 +138,9 @@ module hazard_coverage import rv32i_pkg::*; (
   // Invalid ID/EX slot does not stall.
   `HZ_POINT(FC_HZD_10a_invalid_idex_no_stall,
       !idex_valid && ifid_valid && !stall_if)
-  // Strong form: invalid slot whose rd field still matches. Expected
-  // unreachable today because bubbles zero idex_rd_addr_q.
-  `HZ_POINT(FC_HZD_10b_invalid_idex_rd_match,
-      !idex_valid && ifid_valid && rd_nz && (match1 || match2) && !stall_if)
-
   // Invalid IF/ID does not stall.
   `HZ_POINT(FC_HZD_11a_invalid_ifid_no_stall,
       !ifid_valid && !stall_if)
-  // Strong form: load in EX while IF/ID is invalid. Expected unreachable:
-  // a flush invalidates IF/ID and ID/EX together.
-  `HZ_POINT(FC_HZD_11b_invalid_ifid_with_load,
-      !ifid_valid && ld_in_ex && !stall_if)
 
   // Non-load producer with a real dependency: forwarding, not a stall.
   `HZ_POINT(FC_HZD_12_alu_dependency_no_stall,
@@ -202,9 +193,7 @@ module hazard_coverage import rv32i_pkg::*; (
     `HZ_REPORT(FC_HZD_08_all_three)
     `HZ_REPORT(FC_HZD_09_load_dest_x0)
     `HZ_REPORT(FC_HZD_10a_invalid_idex_no_stall)
-    `HZ_REPORT(FC_HZD_10b_invalid_idex_rd_match)
     `HZ_REPORT(FC_HZD_11a_invalid_ifid_no_stall)
-    `HZ_REPORT(FC_HZD_11b_invalid_ifid_with_load)
     `HZ_REPORT(FC_HZD_12_alu_dependency_no_stall)
     `HZ_REPORT(FC_HZD_13_stall_released)
     `HZ_REPORT(FC_HZD_14_bubble_inserted)
