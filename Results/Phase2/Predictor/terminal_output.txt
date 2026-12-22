@@ -1,0 +1,9 @@
+PASS: tb/programs/sample_branch.hex matches golden_model.py (14 retirements).
+PASS: tb/programs/phase2_branches.hex matches golden_model.py (9 retirements).
+PASS: tb/programs/phase2_backward.hex matches golden_model.py (25 retirements).
+PASS: tb/programs/phase2_edges.hex matches golden_model.py (7 retirements).
+PASS: tb/programs/phase2_branch_hazards.hex matches golden_model.py (10 retirements).
+PASS: tb/programs/phase2_exceptions.hex matches golden_model.py (52 retirements).
+PASS: tb/programs/phase2_perf_loop.hex matches golden_model.py (203 retirements).
+PASS: tb/programs/phase2_perf_nested.hex matches golden_model.py (223 retirements).
+PASS: tb/programs/phase2_perf_call.hex matches golden_model.py (63 retirements).

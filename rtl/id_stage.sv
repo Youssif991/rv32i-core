@@ -51,8 +51,8 @@ module id_stage import rv32i_pkg::*; (
   assign imm_j = {{11{instr[31]}}, instr[31], instr[19:12], instr[20], instr[30:21], 1'b0};
 
   /* verilator lint_off UNUSEDSIGNAL */
-  logic [31:0] imm_b_phase2_unused;
-  assign imm_b_phase2_unused = imm_b; // Used when Phase 2 branch decode is enabled
+ // logic [31:0] imm_b_phase2_unused;
+ // assign imm_b_phase2_unused = imm_b; // Used when Phase 2 branch decode is enabled
   /* verilator lint_on UNUSEDSIGNAL */
 
   always_comb begin
@@ -181,10 +181,26 @@ module id_stage import rv32i_pkg::*; (
           ctrl.illegal   = 1'b1;
         end
       end
-
+       // Phase 2: Add 7'b1100011 (Branches: BEQ/BNE/BLT/BGE/BLTU/BGEU)
+        // using imm_b, ctrl.is_branch = 1'b1, and ctrl.branch_funct3 = funct3
+       7'b1100011: begin // B-type: Conditional branches
+          case (funct3)
+             3'b000,  // BEQ
+             3'b001,  // BNE
+             3'b100,  // BLT
+             3'b101,  // BGE
+             3'b110,  // BLTU
+             3'b111: begin // BGEU
+             ctrl.is_branch     = 1'b1;
+             ctrl.branch_funct3 = funct3;
+             ctrl.opa_sel       = OP_A_RS1;
+             ctrl.opb_sel       = OP_B_RS2;
+             imm = imm_b;
+         end
+         default: ctrl.illegal = 1'b1;
+        endcase
+      end  
       default: begin
-        // Phase 2: Add 7'b1100011 (Branches: BEQ/BNE/BLT/BGE/BLTU/BGEU)
-        // using imm_b, ctrl.is_branch = 1'b1, and ctrl.branch_funct3 = funct3.
         ctrl.illegal = 1'b1;
       end
     endcase
