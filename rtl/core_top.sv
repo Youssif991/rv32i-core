@@ -6,17 +6,23 @@
 // rename those signals without updating tb/tb_core.sv.
 // ============================================================
 module core_top import rv32i_pkg::*; #(
-    parameter bit DYNAMIC_PRED = 1'b1   // 1 = 2-bit BHT + BTB, 0 = static not-taken
+    parameter bit DYNAMIC_PRED = 1'b1,  // 1 = 2-bit BHT + BTB, 0 = static not-taken
+    parameter bit CACHE_ENABLE = 1'b1   // 1 = Phase 3 I/D caches, 0 = ideal memory
 ) (
     input logic clk,
     input logic rst_n
 );
+
+  // ================= Phase 3: Global Memory Stall =================
+  logic icache_stall, dcache_stall, pipe_stall;
+  assign pipe_stall = icache_stall || dcache_stall;
 
   // ================= IF =================
   logic [31:0] if_pc, if_instr;
   logic        stall_if, stall_id, bubble_ex;
   logic        jump_taken_ex;
   logic [31:0] jump_target_ex;
+
   // Phase 2: Exception handling signals
   localparam logic [31:0] TRAP_VECTOR = 32'h0000_0040;
 
@@ -44,16 +50,19 @@ module core_top import rv32i_pkg::*; #(
       .update_target(jump_target_ex)
   );
 
-  if_stage if_stage_inst (
+  if_stage #(.CACHE_ENABLE(CACHE_ENABLE)) if_stage_inst (
       .clk           (clk),
       .rst_n         (rst_n),
       .stall         (stall_if),
+      .dcache_stall  (dcache_stall),
+      .pipe_stall    (pipe_stall),
       .pc_sel_jump   (redirect_ex),
       .pc_jump_target(redirect_target_ex),
       .pred_taken    (if_pred_taken),
       .pred_target   (if_pred_target),
       .pc_out        (if_pc),
-      .instr_out     (if_instr)
+      .instr_out     (if_instr),
+      .icache_stall  (icache_stall)
   );
 
   // ============== IF/ID register ==============
@@ -64,23 +73,25 @@ module core_top import rv32i_pkg::*; #(
 
   always_ff @(posedge clk or negedge rst_n) begin
     if (!rst_n) begin
-      ifid_valid_q <= 1'b0;
-      ifid_pc_q    <= 32'd0;
-      ifid_instr_q <= 32'h0000_0013; // NOP
+      ifid_valid_q       <= 1'b0;
+      ifid_pc_q          <= 32'd0;
+      ifid_instr_q       <= 32'h0000_0013; // NOP
       ifid_pred_taken_q  <= 1'b0;
       ifid_pred_target_q <= 32'd0;
-    end  else if (redirect_ex) begin
-      ifid_valid_q <= 1'b0;
-      ifid_pc_q    <= 32'd0;
-      ifid_instr_q <= 32'h0000_0013;
-      ifid_pred_taken_q  <= 1'b0;
-      ifid_pred_target_q <= 32'd0;
-    end else if (!stall_id) begin
-      ifid_valid_q <= 1'b1;
-      ifid_pc_q    <= if_pc;
-      ifid_instr_q <= if_instr;
-      ifid_pred_taken_q  <= if_pred_taken;
-      ifid_pred_target_q <= if_pred_target;
+    end else if (!pipe_stall) begin
+      if (redirect_ex) begin
+        ifid_valid_q       <= 1'b0;
+        ifid_pc_q          <= 32'd0;
+        ifid_instr_q       <= 32'h0000_0013;
+        ifid_pred_taken_q  <= 1'b0;
+        ifid_pred_target_q <= 32'd0;
+      end else if (!stall_id) begin
+        ifid_valid_q       <= 1'b1;
+        ifid_pc_q          <= if_pc;
+        ifid_instr_q       <= if_instr;
+        ifid_pred_taken_q  <= if_pred_taken;
+        ifid_pred_target_q <= if_pred_target;
+      end
     end
   end
 
@@ -118,41 +129,43 @@ module core_top import rv32i_pkg::*; #(
 
   always_ff @(posedge clk or negedge rst_n) begin
     if (!rst_n) begin
-      idex_valid_q    <= 1'b0;
-      idex_ctrl_q     <= '0;
-      idex_pc_q       <= 32'd0;
-      idex_rs1_q      <= 32'd0;
-      idex_rs2_q      <= 32'd0;
-      idex_imm_q      <= 32'd0;
-      idex_rs1_addr_q <= 5'd0;
-      idex_rs2_addr_q <= 5'd0;
-      idex_rd_addr_q  <= 5'd0;
+      idex_valid_q       <= 1'b0;
+      idex_ctrl_q        <= '0;
+      idex_pc_q          <= 32'd0;
+      idex_rs1_q         <= 32'd0;
+      idex_rs2_q         <= 32'd0;
+      idex_imm_q         <= 32'd0;
+      idex_rs1_addr_q    <= 5'd0;
+      idex_rs2_addr_q    <= 5'd0;
+      idex_rd_addr_q     <= 5'd0;
       idex_pred_taken_q  <= 1'b0;
       idex_pred_target_q <= 32'd0;
-    end else if (redirect_ex || bubble_ex) begin
-      idex_valid_q    <= 1'b0;
-      idex_ctrl_q     <= '0;
-      idex_pc_q       <= 32'd0;
-      idex_rs1_q      <= 32'd0;
-      idex_rs2_q      <= 32'd0;
-      idex_imm_q      <= 32'd0;
-      idex_rs1_addr_q <= 5'd0;
-      idex_rs2_addr_q <= 5'd0;
-      idex_rd_addr_q  <= 5'd0;
-      idex_pred_taken_q  <= 1'b0;
-      idex_pred_target_q <= 32'd0;
-    end else begin
-      idex_valid_q    <= ifid_valid_q;
-      idex_pred_taken_q  <= ifid_pred_taken_q && ifid_valid_q;
-      idex_pred_target_q <= ifid_pred_target_q;
-      idex_ctrl_q     <= ifid_valid_q ? id_ctrl : '0;
-      idex_pc_q       <= ifid_pc_q;
-      idex_rs1_q      <= id_rs1_data;
-      idex_rs2_q      <= id_rs2_data;
-      idex_imm_q      <= id_imm;
-      idex_rs1_addr_q <= id_rs1_addr;
-      idex_rs2_addr_q <= id_rs2_addr;
-      idex_rd_addr_q  <= id_rd_addr;
+    end else if (!pipe_stall) begin
+      if (redirect_ex || bubble_ex) begin
+        idex_valid_q       <= 1'b0;
+        idex_ctrl_q        <= '0;
+        idex_pc_q          <= 32'd0;
+        idex_rs1_q         <= 32'd0;
+        idex_rs2_q         <= 32'd0;
+        idex_imm_q         <= 32'd0;
+        idex_rs1_addr_q    <= 5'd0;
+        idex_rs2_addr_q    <= 5'd0;
+        idex_rd_addr_q     <= 5'd0;
+        idex_pred_taken_q  <= 1'b0;
+        idex_pred_target_q <= 32'd0;
+      end else begin
+        idex_valid_q       <= ifid_valid_q;
+        idex_pred_taken_q  <= ifid_pred_taken_q && ifid_valid_q;
+        idex_pred_target_q <= ifid_pred_target_q;
+        idex_ctrl_q        <= ifid_valid_q ? id_ctrl : '0;
+        idex_pc_q          <= ifid_pc_q;
+        idex_rs1_q         <= id_rs1_data;
+        idex_rs2_q         <= id_rs2_data;
+        idex_imm_q         <= id_imm;
+        idex_rs1_addr_q    <= id_rs1_addr;
+        idex_rs2_addr_q    <= id_rs2_addr;
+        idex_rd_addr_q     <= id_rd_addr;
+      end
     end
   end
 
@@ -180,7 +193,6 @@ module core_top import rv32i_pkg::*; #(
       .jump_target   (jump_target_ex),
       .jump_taken    (jump_taken_ex)
   );
-
 
 // ================= Phase 2: Exceptions =================
 
@@ -235,7 +247,6 @@ assign misaligned_ex =
     (idex_ctrl_q.is_branch || idex_ctrl_q.is_jump) &&
     !exception_ex && !target_misaligned_ex;
 
-
   // ============== EX/MEM register ==============
   logic        exmem_valid_q;
   logic [31:0] exmem_store_data_q;
@@ -249,10 +260,9 @@ assign misaligned_ex =
       exmem_store_data_q <= 32'd0;
       exmem_pc4_q        <= 32'd0;
       exmem_rd_addr_q    <= 5'd0;
-    end else begin
-      exmem_valid_q <= idex_valid_q && !exception_ex;
-      exmem_ctrl_q <= (idex_valid_q && !exception_ex)
-                ? idex_ctrl_q : '0;
+    end else if (!pipe_stall) begin
+      exmem_valid_q      <= idex_valid_q && !exception_ex;
+      exmem_ctrl_q       <= (idex_valid_q && !exception_ex) ? idex_ctrl_q : '0;
       exmem_alu_result_q <= ex_alu_result;
       exmem_store_data_q <= ex_store_data;
       exmem_pc4_q        <= idex_pc_q + 32'd4;
@@ -263,13 +273,16 @@ assign misaligned_ex =
   // ================= MEM =================
   logic [31:0] mem_rdata;
 
-  mem_stage mem_stage_inst (
-      .clk       (clk),
-      .valid     (exmem_valid_q),
-      .ctrl      (exmem_ctrl_q),
-      .alu_result(exmem_alu_result_q),
-      .store_data(exmem_store_data_q),
-      .mem_rdata (mem_rdata)
+  mem_stage #(.CACHE_ENABLE(CACHE_ENABLE)) mem_stage_inst (
+      .clk         (clk),
+      .rst_n       (rst_n),
+      .pipe_stall  (pipe_stall),
+      .valid       (exmem_valid_q),
+      .ctrl        (exmem_ctrl_q),
+      .alu_result  (exmem_alu_result_q),
+      .store_data  (exmem_store_data_q),
+      .mem_rdata   (mem_rdata),
+      .dcache_stall(dcache_stall)
   );
 
   // ============== MEM/WB register ==============
@@ -289,7 +302,7 @@ assign misaligned_ex =
       memwb_rd_addr_q     <= 5'd0;
       memwb_store_addr_q  <= 32'd0;
       memwb_store_data_q  <= 32'd0;
-    end else begin
+    end else if (!pipe_stall) begin
       memwb_valid_q       <= exmem_valid_q;
       memwb_ctrl_q        <= exmem_ctrl_q;
       memwb_alu_result_q  <= exmem_alu_result_q;
@@ -312,7 +325,8 @@ assign misaligned_ex =
 
   assign wb_rd_addr = memwb_rd_addr_q;
   assign wb_rd_data = memwb_wb_data_q;
-  assign wb_rd_we   = memwb_valid_q && memwb_ctrl_q.reg_write;
+  // Suppress regfile write while MEM/WB is frozen by a cache/TLB stall
+  assign wb_rd_we   = !pipe_stall && memwb_valid_q && memwb_ctrl_q.reg_write;
 
   // ================= Hazard Unit =================
   hazard_unit hazard_unit_inst (
@@ -334,4 +348,3 @@ assign misaligned_ex =
   );
 
 endmodule : core_top
-

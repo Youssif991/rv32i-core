@@ -1,13 +1,5 @@
 // ============================================================
 // tb_core.sv — Verilator 5+ self-checking testbench harness.
-//
-// Loads a .hex program into instruction memory, dumps waveforms
-// to dump.vcd, writes retirement traces to retire_log.txt, and
-// halts cleanly when EBREAK retires (or after MAX_CYCLES).
-//
-// Log format (matches sw/golden_model.py):
-//   <pc_hex> R <rd_dec> <wdata_hex>          (reg writes, rd != 0)
-//   <pc_hex> M <addr_hex> <data_hex> <size>  (stores)
 // ============================================================
 `timescale 1ns/1ps
 
@@ -16,10 +8,14 @@ module tb_core;
   logic clk   = 1'b0;
   logic rst_n = 1'b0;
 
-  // 1 = dynamic (BHT+BTB), 0 = static not-taken. Override with -GPRED_DYNAMIC=0
+  // Override via -GPRED_DYNAMIC=0 / -GCACHE_ENABLE=0
   parameter bit PRED_DYNAMIC = 1'b1;
+  parameter bit CACHE_ENABLE = 1'b1;
 
-  core_top #(.DYNAMIC_PRED(PRED_DYNAMIC)) dut (
+  core_top #(
+      .DYNAMIC_PRED(PRED_DYNAMIC),
+      .CACHE_ENABLE(CACHE_ENABLE)
+  ) dut (
       .clk  (clk),
       .rst_n(rst_n)
   );
@@ -36,13 +32,29 @@ module tb_core;
   int     expected_mispredicts = 0;
   bit     check_mispredicts = 1'b0;
 
-  // ---- Phase 2 performance counters (observed in EX / WB) ----
+  // ---- Phase 2 performance counters ----
   int     perf_instrs      = 0;   // retired instructions
   int     perf_branches    = 0;   // resolved conditional branches
   int     perf_br_taken    = 0;
   int     perf_br_mispred  = 0;
   int     perf_jumps       = 0;   // resolved JAL/JALR
   int     perf_jmp_mispred = 0;
+
+  // ---- Phase 3 cache stall counters ----
+  int     icache_stall_cycles = 0;
+  int     dcache_stall_cycles = 0;
+
+  // ---- Phase 3: TLB access counters (valid with and without caches) ----
+  int     itlb_accesses = 0;
+  int     dtlb_accesses = 0;
+  always_ff @(posedge clk or negedge rst_n) begin
+    if (rst_n && !dut.pipe_stall) begin
+      if (!dut.stall_if && !dut.redirect_ex)
+        itlb_accesses <= itlb_accesses + 1;
+      if (dut.exmem_valid_q && (dut.exmem_ctrl_q.mem_read || dut.exmem_ctrl_q.mem_write))
+        dtlb_accesses <= dtlb_accesses + 1;
+    end
+  end
 
   initial begin
     if (!$value$plusargs("PROGRAM=%s", program_hex))
@@ -79,16 +91,27 @@ module tb_core;
   logic [31:0] retire_pc;
   assign retire_pc = dut.memwb_pc4_q - 32'd4;
 
+  // Count Phase 1 load-use stalls only when pipeline is not frozen by memory,
+  // and track Phase 3 I-Cache / D-Cache stall cycles separately.
   always_ff @(posedge clk or negedge rst_n) begin
-    if (!rst_n)
-      stall_count <= 0;
-    else if (dut.stall_if)
-      stall_count <= stall_count + 1;
+    if (!rst_n) begin
+      stall_count         <= 0;
+      icache_stall_cycles <= 0;
+      dcache_stall_cycles <= 0;
+    end else begin
+      if (dut.stall_if && !dut.pipe_stall)
+        stall_count <= stall_count + 1;
+      if (dut.icache_stall)
+        icache_stall_cycles <= icache_stall_cycles + 1;
+      if (dut.dcache_stall)
+        dcache_stall_cycles <= dcache_stall_cycles + 1;
+    end
   end
 
-  // Count only instructions that really execute (valid, not trapping)
+  // Count only instructions that really execute (once per instruction, gated by !pipe_stall)
   always_ff @(posedge clk or negedge rst_n) begin
-    if (rst_n && dut.idex_valid_q && !dut.exception_ex && !dut.target_misaligned_ex) begin
+    if (rst_n && !dut.pipe_stall && dut.idex_valid_q &&
+        !dut.exception_ex && !dut.target_misaligned_ex) begin
       if (dut.idex_ctrl_q.is_branch) begin
         perf_branches <= perf_branches + 1;
         if (dut.jump_taken_ex) perf_br_taken <= perf_br_taken + 1;
@@ -100,12 +123,21 @@ module tb_core;
     end
   end
 
+  // Retirement logging & EBREAK halt (gated by !pipe_stall to prevent duplicate retires)
   always_ff @(posedge clk or negedge rst_n) begin
     if (!rst_n) begin
       // Held in reset: no trace logging
-    end else if (dut.memwb_valid_q) begin
+    end else if (dut.memwb_valid_q && !dut.pipe_stall) begin
       perf_instrs <= perf_instrs + 1;
       if (dut.memwb_ctrl_q.is_ebreak) begin
+        int ic_h, ic_m, dc_h, dc_m, tot_h, tot_m;
+        ic_h  = int'(dut.if_stage_inst.icache_inst.hit_count_q);
+        ic_m  = int'(dut.if_stage_inst.icache_inst.miss_count_q);
+        dc_h  = int'(dut.mem_stage_inst.dcache_inst.hit_count_q);
+        dc_m  = int'(dut.mem_stage_inst.dcache_inst.miss_count_q);
+        tot_h = ic_h + dc_h;
+        tot_m = ic_m + dc_m;
+
         if (check_stall_count && (stall_count != expected_stalls)) begin
           $fatal(1, "Expected %0d stall cycles, observed %0d",
                  expected_stalls, stall_count);
@@ -118,7 +150,6 @@ module tb_core;
         $fclose(trace_fd);
         $display("tb_core: EBREAK retired at PC=0x%08h after %0d cycles (%s)",
                  retire_pc, cycle_count, program_hex);
-        // perf_instrs/cycle_count are sampled at the EBREAK retire edge
         $display("PERF mode=%s instrs=%0d cycles=%0d cpi=%0.3f branches=%0d taken=%0d br_mispred=%0d jumps=%0d jmp_mispred=%0d mispred_rate=%0.2f",
                  PRED_DYNAMIC ? "dynamic" : "static",
                  perf_instrs + 1, cycle_count,
@@ -128,6 +159,28 @@ module tb_core;
                  (perf_branches + perf_jumps) == 0 ? 0.0 :
                    100.0 * real'(perf_br_mispred + perf_jmp_mispred) /
                    real'(perf_branches + perf_jumps));
+        $display("CACHE enabled=%0d ic_hits=%0d ic_misses=%0d ic_hit_rate=%0.2f dc_hits=%0d dc_misses=%0d dc_hit_rate=%0.2f tot_hit_rate=%0.2f ic_stalls=%0d dc_stalls=%0d",
+                 CACHE_ENABLE ? 1 : 0,
+                 ic_h, ic_m,
+                 (ic_h + ic_m) == 0 ? 0.0 : 100.0 * real'(ic_h) / real'(ic_h + ic_m),
+                 dc_h, dc_m,
+                 (dc_h + dc_m) == 0 ? 0.0 : 100.0 * real'(dc_h) / real'(dc_h + dc_m),
+                 (tot_h + tot_m) == 0 ? 0.0 : 100.0 * real'(tot_h) / real'(tot_h + tot_m),
+                 icache_stall_cycles, dcache_stall_cycles);
+        // ---- Phase 3: TLB stats. Accesses counted above; misses = page walks ----
+        begin
+          int it_acc, it_miss, dt_acc, dt_miss;
+          it_acc  = itlb_accesses;
+          dt_acc  = dtlb_accesses;
+          it_miss = int'(dut.if_stage_inst.itlb_inst.miss_count_q);
+          dt_miss = int'(dut.mem_stage_inst.dtlb_inst.miss_count_q);
+          $display("TLB itlb_acc=%0d itlb_misses=%0d itlb_hit_rate=%0.2f dtlb_acc=%0d dtlb_misses=%0d dtlb_hit_rate=%0.2f evictions=%0d",
+                   it_acc, it_miss,
+                   it_acc == 0 ? 0.0 : 100.0 * real'(it_acc > it_miss ? it_acc - it_miss : 0) / real'(it_acc),
+                   dt_acc, dt_miss,
+                   dt_acc == 0 ? 0.0 : 100.0 * real'(dt_acc > dt_miss ? dt_acc - dt_miss : 0) / real'(dt_acc),
+                   int'(dut.if_stage_inst.itlb_inst.evict_count_q) + int'(dut.mem_stage_inst.dtlb_inst.evict_count_q));
+        end
         $finish;
       end else if (dut.memwb_ctrl_q.reg_write && (dut.memwb_rd_addr_q != 5'd0)) begin
         $fdisplay(trace_fd, "%08h R %0d %08h",

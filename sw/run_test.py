@@ -22,6 +22,8 @@ def main():
     parser.add_argument("--sim", default="obj_dir/Vtb_core", help="Path to Verilator binary")
     parser.add_argument("--max-cycles", type=int, default=1000)
     parser.add_argument("--trap-vector", default=None, help="Optional Phase 2 trap handler PC")
+    parser.add_argument("--allow-high-addr", action="store_true",
+                        help="Pass +ALLOW_HIGH_ADDR (TLB tests that touch pages above dmem)")
     parser.add_argument("--expected-stalls", type=int, default=None,
                         help="Expected number of load-use stall cycles")
     parser.add_argument("--expected-mispredicts", type=int, default=None,
@@ -50,6 +52,8 @@ def main():
         sim_cmd.append(f"+EXPECTED_STALLS={args.expected_stalls}")
     if args.expected_mispredicts is not None:
         sim_cmd.append(f"+EXPECTED_MISPREDICTS={args.expected_mispredicts}")
+    if args.allow_high_addr:
+        sim_cmd.append("+ALLOW_HIGH_ADDR")
     subprocess.run(sim_cmd, check=True)
 
     print(f"== Running golden model on {hex_path} ==")
