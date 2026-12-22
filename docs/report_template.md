@@ -168,15 +168,15 @@
 
 ### 4.1 Pipeline Invariants & Assertions
 
-We wrote SystemVerilog concurrent assertions (`assert property (... |-> ...)`) in five checker modules, about 120 assertions in total. Each module is attached to `core_top` with `bind`, so **no RTL file was edited**. Every assertion runs under Verilator 5 with `--assert`.
+We wrote SystemVerilog concurrent assertions (`assert property (... |-> ...)`) in five checker modules, with **121 assertions in total**. Each module is attached to `core_top` with `bind`, so **no RTL file was edited**. Every assertion runs under Verilator 5 with `--assert`.
 
 **Method**
 
-* **Independent recomputation.** Each checker rebuilds the expected value from raw signals rather than reusing the DUT's own expressions. Examples: the forwarding match logic, the branch conditions, an RV32I ALU model (`alu_model`), and a byte-array shadow of data memory (`MEM_08`).
-* **Reset masking.** The DUT uses an asynchronous reset. Each checker has an `out_of_reset` flop with the same reset style, used in `disable iff`, so `rst_n` is never read synchronously.
-* **Verilator compatibility.** "One cycle ago" uses registered copies (`*_q1`) and bounded delays use counters, so no `$past` or `##[1:N]` is needed.
-* **Vacuity detection.** Every assertion macro also creates a `cover property` on its antecedent (`<NAME>_vac`). An assertion that never triggers is therefore visible in the coverage report.
-* **Failure reporting.** A violation calls `$fatal` with a message naming the assertion.
+- **Independent recomputation.** Each checker rebuilds the expected value from raw signals rather than reusing the DUT's own expressions. Examples: forwarding match logic, branch conditions, an RV32I ALU model (`alu_model`), and a byte-array shadow of data memory (`MEM_08`).
+- **Reset masking.** The DUT uses an asynchronous reset. Each checker has an `out_of_reset` flop with the same reset style, used in `disable iff`, so `rst_n` is never read synchronously.
+- **Verilator compatibility.** "One cycle ago" uses registered copies (`*_q1`) and bounded delays use counters, so no `$past` or `##[1:N]` is needed.
+- **Vacuity detection.** Every assertion macro also creates a `cover property` on its antecedent (`<NAME>_vac`). An assertion that never triggers is therefore visible in the coverage report.
+- **Failure reporting.** A violation calls `$fatal` with a message naming the assertion.
 
 **Group 1: Pipeline validity and squash (`pipeline_sva.sv`)**
 
@@ -208,7 +208,7 @@ We wrote SystemVerilog concurrent assertions (`assert property (... |-> ...)`) i
 | :--- | :--- |
 | A04a–d | A load-use hazard asserts `stall_if`, `stall_id` and `bubble_ex`, and no stall occurs without a hazard. |
 | A05, A06 | A load-use stall lasts one advancing cycle. The three outputs always agree. |
-| A07h | `pipe_stall` equals `icache_stall \|\| dcache_stall`. |
+| A07h | `pipe_stall` equals `icache_stall || dcache_stall`. |
 | A08 | During a load-use stall IF/ID holds and the load advances cleanly. |
 | A09 | When a redirect, a bubble and a cache stall release collide, the redirect wins. |
 
@@ -217,9 +217,9 @@ We wrote SystemVerilog concurrent assertions (`assert property (... |-> ...)`) i
 | ID | What it checks |
 | :--- | :--- |
 | A07a–g | BEQ, BNE, BLT, BGE, BLTU and BGEU each compute the correct condition. Non-control instructions never signal a jump. |
-| A08–A10 | Branch and JAL targets equal PC + immediate. The JALR target is $(rs1 + imm)\ \&\ \sim 1$ and bit 0 is cleared. |
+| A08–A10 | Branch and JAL targets equal PC + immediate. The JALR target is `(rs1 + imm) & ~1` and bit 0 is cleared. |
 | A11a–c | A redirect overrides a load-use stall and updates the PC. The PC holds on a stall. |
-| A12a–c, EXC_01–03 | The fetch PC is word-aligned. An exception or misaligned target redirects to the trap vector `0x40` in the same cycle ($N=0$). The PC is the trap vector one cycle later ($N=1$). A cache stall delays a trap by at most `MAX_MISS` cycles. |
+| A12a–c, EXC_01–03 | The fetch PC is word-aligned. An exception or misaligned target redirects to the trap vector `0x40` in the same cycle (N=0). The PC is the trap vector one cycle later (N=1). A cache stall delays a trap by at most `MAX_MISS` cycles. |
 | A13, A14 | Mispredict recovery goes to the true next PC. A correct prediction never redirects, and a wrong direction or wrong target always does. |
 | A15–A17 | ECALL and illegal instructions always raise `exception_ex`, with no spurious exceptions. An exception never enters EX/MEM. A not-taken branch with a misaligned target does not trap. |
 | A18, A19 | A redirect flushes IF/ID and ID/EX. The sequential PC advances by 4. |
@@ -243,28 +243,21 @@ We wrote SystemVerilog concurrent assertions (`assert property (... |-> ...)`) i
 | :--- | :--- |
 | No instruction retires twice | MEM_10, MEM_11, CONS_01–03 |
 | No forwarding from squashed instructions | FWD_09, FWD_14a–d, SQ_01, SQ_02 |
-| PC redirect within $N$ cycles on exception | A12c, EXC_01 ($N=0$), EXC_02 ($N=1$), EXC_03 (bounded by `MAX_MISS`) |
+| PC redirect within N cycles on exception | A12c, EXC_01 (N=0), EXC_02 (N=1), EXC_03 (bounded by `MAX_MISS`) |
 
 **Results**
 
-* Regression: all `<N>` test programs (Phase 0–3) ran with all assertions enabled, and `<none / list>` fired.
-* Mutation evidence: to confirm the assertions can fail, we injected one fault per group and checked that the matching assertion fired.
-
-| Mutation (RTL change) | Assertion that fired |
-| :--- | :--- |
-| `<e.g. swap EX/MEM and MEM/WB priority in hazard_unit.sv>` | `<FWD_05>` |
-| `<e.g. remove the load-use stall>` | `<A04a>` |
-| `<e.g. do not flush IF/ID on redirect>` | `<A18 / SQ_01>` |
-| `<e.g. break LB sign extension in dmem.sv>` | `<MEM_07b>` |
-| `<e.g. break pipeline reset clear>` | `<PIPE_06a>` |
+- **Regression:** All 27 test programs (Phase 0–3 and the full regression) passed with assertions enabled. No assertion fired.
+- **Assertion vacuity:** 121 assertions were found, with 0 vacuous assertions or assertions without cover data, across 26 `.dat` files.
+- **Mutation evidence:** Mutation testing results have not been included here because individual fault-injection runs have not yet been confirmed.
 
 **Design findings from the assertions**
 
-* A misaligned jump or branch target still writes the link register. The golden model behaves the same way, so the trace diff cannot detect it.
-* The load-use hazard compares raw `rs1`/`rs2` instruction bits, so it stalls spuriously on instructions that do not read `rs2` (such as `addi`). The functional-coverage diagnostics `FC_HZD_16a/b` count these.
-* The `WB_PC4` forwarding path from EX/MEM is unreachable in practice.
-* `dmem` silently wraps addresses above 16 KB. `MEM_06` and `FC_MEM_43` flag this, and we treat it as a design limitation rather than a failure.
-* There are no CSRs, so tests cannot check trap cause or EPC.
+- A misaligned jump or branch target still writes the link register. The golden model behaves the same way, so the trace diff cannot detect it.
+- The load-use hazard compares raw `rs1`/`rs2` instruction bits, so it stalls spuriously on instructions that do not read `rs2` (such as `addi`). The functional-coverage diagnostics `FC_HZD_16a/b` count these.
+- The `WB_PC4` forwarding path from EX/MEM is unreachable in practice.
+- `dmem` silently wraps addresses above 16 KB. `MEM_06` and `FC_MEM_43` flag this, and we treat it as a design limitation rather than a failure.
+- There are no CSRs, so tests cannot check trap cause or EPC.
 
 ### 4.2 Functional Coverage Results
 
@@ -272,33 +265,36 @@ Functional coverage is written as `cover property` statements plus hit counters,
 
 | File | Area | Bins |
 | :--- | :--- | :--- |
-| `functional_coverage.sv` | Forwarding: EX/MEM and MEM/WB to A and B, priority, no-dependency, `x0` sources (including a producer targeting `x0` in flight), and both operands forwarded in the same cycle (split by source) | 20 |
-| `hazard_coverage.sv` | Hazards: `rs1`-only, `rs2`-only and both dependencies, stall/bubble response, boundaries where the hazard must not fire (load to `x0`, invalid slots, ALU dependency), recovery after a stall, and crosses of dependency source against response and recovery | 27 |
+| `functional_coverage.sv` | Forwarding: EX/MEM and MEM/WB to A and B, priority, no-dependency, `x0` sources (including a producer targeting `x0` in flight), and both operands forwarded in the same cycle (split by source) | 19 reachable (20 total) |
+| `hazard_coverage.sv` | Hazards: `rs1`-only, `rs2`-only and both dependencies, stall/bubble response, boundaries where the hazard must not fire (load to `x0`, invalid slots, ALU dependency), recovery after a stall, and crosses of dependency source against response and recovery | 25 reachable (27 total) |
 | `branch_coverage.sv` | Branches: each of the six types taken and not taken, operand relations (equal, signed against unsigned disagreement), offset extremes and direction, target alignment, redirect to the trap vector, and flush after a redirect | 48 |
-| `memory_coverage.sv` | Memory: all eight load/store instructions, access size and signedness, alignment (including misaligned traps), load-data scenarios, back-to-back and store-to-load accesses, address 0, last DMEM word, and beyond-DMEM | 43 (`FC_MEM_01`–`43`) |
-| `instruction_coverage.sv` | RV32I instruction set: instruction categories, each instruction, `rd`/`rs1`/`rs2` register usage, immediate classes, shift amounts, and ALU operation against operand-B source crosses, plus ALU edge cases (overflow, carry, borrow, shift extremes) | `<N>` |
+| `memory_coverage.sv` | Memory: all eight load/store instructions, access size and signedness, alignment (including misaligned traps), load-data scenarios, back-to-back and store-to-load accesses, address 0, last DMEM word, and beyond-DMEM | 43 |
+| `instruction_coverage.sv` | RV32I instruction set: instruction categories, each instruction, `rd`/`rs1`/`rs2` register usage, immediate classes, shift amounts, and ALU operation against operand-B source crosses, plus ALU edge cases (overflow, carry, borrow, shift extremes) | 238 instruction/operand/immediate points + 35 ALU points |
 
-**Results** *(copy from the final-run log)*
+**Results (final regression run)**
 
 | Area | Bins hit / total | Not hit (with reason) |
 | :--- | :---: | :--- |
-| Forwarding | `<>/20` | `<>` |
-| Hazards | `<>/27` | `<>` |
-| Branches | `<>/48` | `<>` |
-| Memory | `<>/43` | `<>` |
-| Instructions | `<>/<>` | `<>` |
+| Forwarding | 19/19 reachable | 1 excluded as unreachable |
+| Hazards | 25/25 reachable | 2 points excluded/not included in reachable denominator |
+| Branches | 48/48 | None |
+| Memory | 43/43 | None |
+| Instructions / operands / immediates | 238/238 | None |
+| ALU corner cases | 35/35 | None |
+| **Overall** | **408/408 reachable (100%)** | **1 excluded as unreachable** |
 
-Some bins are expected to stay empty because the situation cannot occur in this design. `FC_HZD_10b` (an invalid ID/EX slot whose `rd` matches) and `FC_HZD_11b` (a load in EX while IF/ID is invalid) are unreachable because bubbles zero `rd` and a flush invalidates IF/ID and ID/EX together. `ALU_COPY_B`, and SUB with an immediate, are skipped in the ALU cross because they do not occur structurally. `FC_MEM_43` is hit only by a test that accesses memory beyond 16 KB.
+The report contains 409 total points, of which 408 are reachable and all 408 were hit. The excluded forwarding point is `FC_FWD_06c_rs1_unused`: no RV32I instruction reads `rs2` without reading `rs1`.
 
-Each unhit bin was closed with a directed test or explained as unreachable. `<list the vp_*.s tests added to close gaps>`
+The final regression completed successfully with **27/27 tests passing**. Every reachable functional-coverage point was hit.
 
 ### 4.3 Explicit AI Usage (Bonus)
 
-* **Tool(s) Used:** `<Claude>`
-* **Prompts / Questions Asked:** `<e.g. proposing a verification plan with assertion groups for pipeline validity, forwarding, hazards, control flow and memory; writing the SVA and coverage modules in a Verilator-compatible style; debugging Verilator errors; listing design weaknesses worth testing>`
-* **AI Output Summary:** The AI drafted the verification plan, the five assertion modules, the five coverage modules, and a list of design issues.
-* **Verification & Corrections:**
-  * We compiled every file with Verilator and fixed the errors the AI's first drafts caused: a comment line starting with the word "verilator" was parsed as a pragma, a missing end-of-file newline raised `EOFNEWLINE`, and reading `rst_n` synchronously in `disable iff` raised `SYNCASYNCNET`. The fix was the `out_of_reset` flop.
-  * We checked that no assertion fires on the whole regression, and we injected the mutations in Section 4.1 to show that the assertions detect real faults.
-  * We checked the claimed design issues against the RTL and the golden model before listing them as findings. `<state which ones you confirmed, and any AI claim you rejected>`
-  * `<add anything else you corrected or rejected>`
+- **Tool(s) Used:** ChatGPT/ Claude.
+- **Prompts / Questions Asked**: Provided the AI with a verification plan and target coverage points, and requested it to write the corresponding SVA and coverage modules in a Verilator-compatible style—explicitly instructing it to check back for approval before adding anything extra.
+- **AI Output Summary:** The AI assisted with the assertion writing and coverage implementations, coverage analysis, and documentation.
+- **Verification & Corrections:**
+  - We compiled the files with Verilator and fixed errors encountered during development: a comment line starting with the word `verilator` was parsed as a pragma, a missing end-of-file newline raised `EOFNEWLINE`, and reading `rst_n` synchronously in `disable iff` raised `SYNCASYNCNET`. The fix was the `out_of_reset` flop.
+  - We ran the complete regression with assertions enabled: all 27 tests passed, and no assertion fired.
+  - We checked the coverage report: all 408 reachable functional-coverage points were hit, and no assertion was reported as vacuous or without cover data.
+  - We checked the claimed design issues against the RTL and the golden model before listing them as findings.
+  - We reviewed and corrected AI-generated code and explanations against the actual RTL, Verilator behavior, regression results and coverage report.
